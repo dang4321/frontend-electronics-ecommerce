@@ -11,6 +11,7 @@
   position: relative;
   overflow: hidden;
   animation: float 2s ease-in-out infinite alternate;
+  transition: background 0.3s ease;
 }
 
 .category-banner::before {
@@ -58,7 +59,7 @@
 .product-wrapper {
   display: grid;
   gap: 20px;
-  grid-template-columns: repeat(4, 1fr); /* Exactly 4 products per row on desktop */
+  grid-template-columns: repeat(4, 1fr);
   align-items: stretch;
   margin-top: 1.5rem;
 }
@@ -75,7 +76,7 @@
   text-decoration: none;
   color: #1A202C;
   border: 2px solid #218282;
-  transition: background-color 0.3s ease, border-width 0.3s ease, transform 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, border-width 0.3s ease, transform 0.3s ease, color 0.3s ease;
 }
 
 .product-card--animate {
@@ -102,7 +103,7 @@
   max-width: 100%;
   object-fit: contain;
   clip-path: circle(50%);
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, filter 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
 }
 
 .product-card:hover img {
@@ -120,6 +121,7 @@
   padding: 5px 10px;
   border-radius: 12px;
   transform: rotate(15deg);
+  transition: background-color 0.3s ease;
 }
 
 .product-title {
@@ -132,6 +134,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   color: #1A202C;
+  transition: color 0.3s ease;
 }
 
 .product-old-price {
@@ -139,6 +142,7 @@
   text-decoration: line-through;
   color: #718096;
   margin: 5px 0;
+  transition: color 0.3s ease;
 }
 
 .product-new-price {
@@ -147,7 +151,7 @@
   font-style: italic;
   color: #D4AF37;
   margin: 5px 0;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, color 0.3s ease;
 }
 
 .product-card:hover .product-new-price {
@@ -165,7 +169,7 @@
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: padding-right 0.3s ease;
+  transition: padding-right 0.3s ease, background-color 0.3s ease;
 }
 
 .load-more-btn::after {
@@ -210,6 +214,7 @@
   color: #218282;
   font-weight: 600;
   font-size: 1.1rem;
+  transition: color 0.3s ease;
 }
 
 .spinner {
@@ -220,12 +225,12 @@
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 10px;
+  transition: border-color 0.3s ease;
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-/* ===================== */
 
 @keyframes slideUpRotate {
   from {
@@ -239,51 +244,35 @@
 }
 
 @keyframes pulse {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.05);
-  }
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
 }
 
 @keyframes shimmer {
-  0% {
-    left: -100%;
-  }
-  100% {
-    left: 100%;
-  }
+  0% { left: -100%; }
+  100% { left: 100%; }
 }
 
 @keyframes typing {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
+  from { width: 0; }
+  to { width: 100%; }
 }
 
 @keyframes float {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-5px);
-  }
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
 }
 
 @media (max-width: 768px) {
   .product-wrapper {
     display: grid;
-    grid-template-columns: repeat(2, 1fr); /* 2 products per row */
+    grid-template-columns: repeat(2, 1fr);
     gap: 15px;
     padding-bottom: 15px;
   }
 
   .product-card {
-    min-width: 0; /* Allow cards to fit within grid */
+    min-width: 0;
     max-width: none;
   }
 
@@ -296,6 +285,68 @@
   }
 
   .image-wrapper {
-    height: 120px; /* Slightly smaller images on mobile */
+    height: 120px;
   }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .category-banner {
+  background: linear-gradient(90deg, #186262, #1c252a);
+}
+
+:global(body.dark-mode) .product-card {
+  background-color: #1c252a;
+  border-color: #28343b;
+  color: #f1f5f9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+:global(body.dark-mode) .product-card:hover {
+  background-color: #243036;
+  border-color: #36b5b5;
+}
+
+/* Lớp phủ hạ sáng ảnh sản phẩm nền trắng ở Dark Mode */
+:global(body.dark-mode) .product-card img {
+  background-color: #dbe2ea;
+  opacity: 0.88;
+  filter: brightness(0.88);
+}
+
+:global(body.dark-mode) .discount-ribbon {
+  background-color: #36b5b5;
+  color: #ffffff;
+}
+
+:global(body.dark-mode) .product-title {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .product-card:hover .product-title {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .product-old-price {
+  color: #64748b;
+}
+
+:global(body.dark-mode) .product-new-price {
+  color: #f59e0b;
+}
+
+:global(body.dark-mode) .load-more-btn {
+  background-color: #218282;
+}
+
+:global(body.dark-mode) .load-more-btn:hover {
+  background-color: #1a6b6b;
+}
+
+:global(body.dark-mode) .loading-container {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .spinner {
+  border-color: #28343b;
+  border-top-color: #36b5b5;
 }

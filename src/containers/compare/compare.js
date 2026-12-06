@@ -4,154 +4,223 @@ import styles from '../css/compare/compare.module.css';
 
 const Compare = () => {
   const [compareProducts, setCompareProducts] = useState([]);
-
-  // Lấy URL base từ biến môi trường
   const API_BASE_URL = process.env.REACT_APP_BACKEND_URL;
 
   useEffect(() => {
-    // Load comparison list from localStorage
+    // Tải danh sách sản phẩm so sánh từ localStorage
     const storedCompare = JSON.parse(localStorage.getItem('compare')) || [];
     setCompareProducts(storedCompare);
   }, []);
 
   const handleRemoveProduct = (productId) => {
-    // Filter out the product to be removed
     const updatedCompare = compareProducts.filter(
       (product) => product.product_id !== productId
     );
-    // Update state and localStorage
     setCompareProducts(updatedCompare);
     localStorage.setItem('compare', JSON.stringify(updatedCompare));
   };
 
-  const renderProduct = (product, index) => {
-    if (!product) {
-      return (
-        <div className="col" key={index}>
-          <div
-            className={`${styles.productBox} d-flex justify-content-center align-items-center`}
-          >
-            <span className={styles.noProduct}>Chưa có sản phẩm</span>
-          </div>
-        </div>
-      );
-    }
+  const product1 = compareProducts[0] || null;
+  const product2 = compareProducts[1] || null;
 
-    return (
-      <div className="col" key={index}>
-        <div className={styles.productBox}>
-          <button
-            className={styles.removeButton}
-            onClick={() => handleRemoveProduct(product.product_id)}
-            title="Xóa sản phẩm"
-          >
-            <i className="fa-solid fa-times"></i>
-          </button>
-          {/* Thay thế localhost bằng API_BASE_URL */}
-          <img
-            src={`${API_BASE_URL}/images/products/${product.product_img}`}
-            alt={product.name}
-            className="img-fluid mb-2"
-          />
-          <h6>{product.name}</h6>
-          {product.discount_price ? (
-            <>
-              <div className={styles.oldPrice}>
-                {product.price.toLocaleString()}₫
-              </div>
-              <div className={styles.newPrice}>
-                {product.discount_price.toLocaleString()}₫
-              </div>
-            </>
-          ) : (
-            <div className={styles.newPrice}>
-              {product.price.toLocaleString()}₫
-            </div>
-          )}
-        </div>
-      </div>
-    );
+  // Lấy toàn bộ danh sách các key thông số kỹ thuật độc nhất từ cả 2 sản phẩm
+  const getAllSpecKeys = () => {
+    const specs1 = product1?.technical_details || {};
+    const specs2 = product2?.technical_details || {};
+    const keys1 = Object.keys(specs1);
+    const keys2 = Object.keys(specs2);
+
+    return Array.from(new Set([...keys1, ...keys2]));
   };
 
-  const renderProductSpecs = (product, index) => {
-    if (!product) {
-      return (
-        <div className="col" key={index}>
-          <div
-            className={`${styles.productBoxCompare} text-muted text-center`}
-          >
-            <p>Chưa có sản phẩm</p>
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="col" key={index}>
-        <div className={`${styles.productBoxCompare} text-start`}>
-          {product.technical_details ? (
-            Object.entries(product.technical_details)
-              .slice(2)
-              .map(([key, value], idx) => (
-                <p key={idx}>
-                  <strong>{key}:</strong> {value}
-                </p>
-              ))
-          ) : (
-            <p>Không có thông số kỹ thuật</p>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const specKeys = getAllSpecKeys();
 
   return (
-    <div className="container mt-3">
+    <div className={styles.container}>
       {/* Breadcrumb */}
-      <nav className={styles.breadcrumb}>
-        <Link to="/" className={styles.breadcrumb1}>
+      <nav className={styles.breadcrumbNav}>
+        <Link to="/" className={styles.breadcrumbLink}>
           TRANG CHỦ
-        </Link>{' '}
-        / <span>So sánh sản phẩm</span>
+        </Link>
+        <span className={styles.breadcrumbSeparator}>/</span>
+        <span className={styles.breadcrumbActive}>So sánh sản phẩm</span>
       </nav>
 
-      {/* Tiêu đề */}
-      <h5 className="mb-3">So sánh sản phẩm</h5>
-
-      {/* Dòng sản phẩm */}
-      <div className="row g-3 mb-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-3">
-        {/* Mô tả */}
-        <div className="col">
-          <div className={`${styles.productBox} bg-light`}>
-            <div className={styles.compareHeading}>So sánh sản phẩm</div>
-            <p className="mb-0">Tên sản phẩm<br />& Giá</p>
-          </div>
-        </div>
-
-        {/* Sản phẩm 1 */}
-        {renderProduct(compareProducts[0], 0)}
-
-        {/* Sản phẩm 2 */}
-        {renderProduct(compareProducts[1], 1)}
+      {/* Header */}
+      <div className={styles.headerWrapper}>
+        <h4 className={styles.pageTitle}>
+          <i className="fa-solid fa-scale-balanced me-2"></i>So sánh sản phẩm
+        </h4>
       </div>
 
-      {/* So sánh nhanh */}
-      <h6 className="mt-4 mb-3">So sánh nhanh</h6>
-
-      <div className="row g-3 mb-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-3">
-        {/* Tiêu đề thông số */}
-        <div className="col">
-          <div className={`${styles.productBox} bg-light`}>
-            <h6 className={styles.specTitle}>Thông số kỹ thuật</h6>
-          </div>
+      {compareProducts.length === 0 ? (
+        <div className={styles.emptyState}>
+          <i className="fa-solid fa-scale-unbalanced"></i>
+          <p>Danh sách so sánh hiện đang trống.</p>
+          <Link to="/" className={styles.shopNowBtn}>
+            <i className="fa-solid fa-cart-shopping me-2"></i>Khám phá sản phẩm
+          </Link>
         </div>
+      ) : (
+        <>
+          {/* Hàng thẻ sản phẩm so sánh */}
+          <div className={styles.productGrid}>
+            <div className={styles.labelCard}>
+              <div className={styles.labelTitle}>So sánh sản phẩm</div>
+              <p className={styles.labelSub}>Tên sản phẩm & Giá bán</p>
+            </div>
 
-        {/* Thông số sản phẩm 1 */}
-        {renderProductSpecs(compareProducts[0], 0)}
+            {/* Sản phẩm 1 */}
+            <div className={styles.productCard}>
+              {product1 ? (
+                <>
+                  <button
+                    className={styles.removeButton}
+                    onClick={() => handleRemoveProduct(product1.product_id)}
+                    title="Xóa sản phẩm"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                  <div className={styles.imgWrapper}>
+                    <img
+                      src={`${API_BASE_URL}/images/products/${product1.product_img}`}
+                      alt={product1.name}
+                      className={styles.productImg}
+                    />
+                  </div>
+                  <h6 className={styles.productName}>{product1.name}</h6>
+                  <div className={styles.priceContainer}>
+                    {product1.discount_price ? (
+                      <>
+                        <span className={styles.oldPrice}>
+                          {product1.price.toLocaleString()}₫
+                        </span>
+                        <span className={styles.newPrice}>
+                          {product1.discount_price.toLocaleString()}₫
+                        </span>
+                      </>
+                    ) : (
+                      <span className={styles.newPrice}>
+                        {product1.price.toLocaleString()}₫
+                      </span>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className={styles.noProductSlot}>
+                  <i className="fa-solid fa-plus-circle"></i>
+                  <span>Chưa có sản phẩm 1</span>
+                </div>
+              )}
+            </div>
 
-        {/* Thông số sản phẩm 2 */}
-        {renderProductSpecs(compareProducts[1], 1)}
-      </div>
+            {/* Sản phẩm 2 */}
+            <div className={styles.productCard}>
+              {product2 ? (
+                <>
+                  <button
+                    className={styles.removeButton}
+                    onClick={() => handleRemoveProduct(product2.product_id)}
+                    title="Xóa sản phẩm"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                  <div className={styles.imgWrapper}>
+                    <img
+                      src={`${API_BASE_URL}/images/products/${product2.product_img}`}
+                      alt={product2.name}
+                      className={styles.productImg}
+                    />
+                  </div>
+                  <h6 className={styles.productName}>{product2.name}</h6>
+                  <div className={styles.priceContainer}>
+                    {product2.discount_price ? (
+                      <>
+                        <span className={styles.oldPrice}>
+                          {product2.price.toLocaleString()}₫
+                        </span>
+                        <span className={styles.newPrice}>
+                          {product2.discount_price.toLocaleString()}₫
+                        </span>
+                      </>
+                    ) : (
+                      <span className={styles.newPrice}>
+                        {product2.price.toLocaleString()}₫
+                      </span>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className={styles.noProductSlot}>
+                  <i className="fa-solid fa-plus-circle"></i>
+                  <span>Chưa có sản phẩm 2</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Bảng so sánh thông số kỹ thuật nằm ngang hàng */}
+          <div className={styles.specsSection}>
+            <h6 className={styles.specsHeaderTitle}>
+              <i className="fa-solid fa-sliders me-2"></i>So sánh thông số kỹ thuật chi tiết
+            </h6>
+
+            <div className={styles.tableResponsive}>
+              <table className={styles.specTable}>
+                <thead>
+                  <tr>
+                    <th className={styles.thLabel}>Thông số kỹ thuật</th>
+                    <th className={styles.thProduct}>{product1 ? product1.name : 'Sản phẩm 1'}</th>
+                    <th className={styles.thProduct}>{product2 ? product2.name : 'Sản phẩm 2'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {specKeys.length > 0 ? (
+                    specKeys.map((key, index) => {
+                      const val1 = product1?.technical_details?.[key];
+                      const val2 = product2?.technical_details?.[key];
+
+                      const hasVal1 =
+                        val1 !== undefined && val1 !== null && String(val1).trim() !== '';
+                      const hasVal2 =
+                        val2 !== undefined && val2 !== null && String(val2).trim() !== '';
+
+                      return (
+                        <tr
+                          key={index}
+                          className={index % 2 === 0 ? styles.rowEven : styles.rowOdd}
+                        >
+                          <td className={styles.specKeyCell}>{key}</td>
+                          <td
+                            className={`${styles.specValueCell} ${
+                              !hasVal1 ? styles.missingValue : ''
+                            }`}
+                          >
+                            {hasVal1 ? val1 : 'Đang cập nhật'}
+                          </td>
+                          <td
+                            className={`${styles.specValueCell} ${
+                              !hasVal2 ? styles.missingValue : ''
+                            }`}
+                          >
+                            {hasVal2 ? val2 : 'Đang cập nhật'}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan="3" className={styles.noSpecsText}>
+                        Không có dữ liệu thông số kỹ thuật để so sánh.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

@@ -4,11 +4,13 @@
   padding: 8px 20px;
   font-size: 13px;
   border-bottom: 1px solid #eaeaea;
+  transition: all 0.3s ease;
 }
 
 .topbar-address {
   font-weight: 500;
   color: #333;
+  transition: color 0.3s ease;
 }
 
 .topbar-actions {
@@ -23,7 +25,7 @@
   align-items: center;
   color: #333;
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color 0.2s ease;
 }
 
 .topbar-action-item:hover {
@@ -36,6 +38,7 @@
   font-weight: bold;
   text-decoration: none;
   margin-left: 4px;
+  transition: color 0.2s ease;
 }
 
 .topbar-phone:hover {
@@ -45,6 +48,7 @@
 .topbar-icon-content {
   margin-right: 6px;
   color: #218282;
+  transition: color 0.3s ease;
 }
 
 /* ================= DARK/LIGHT MODE SWITCH ================= */
@@ -83,19 +87,42 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.topbar-theme-switch.dark-mode { background-color: #555; }
-.topbar-theme-switch.dark-mode .topbar-switch-slider { left: calc(100% - 23px); }
-.topbar-theme-switch.dark-mode .topbar-sun { color: #888; }
-.topbar-theme-switch.dark-mode .topbar-moon { color: #fff; }
+.topbar-theme-switch.dark-mode { 
+  background-color: #32434b; 
+}
 
-body.dark-mode .topbar { background-color: #222; border-bottom: 1px solid #333; }
-body.dark-mode .topbar-address,
-body.dark-mode .topbar-action-item,
-body.dark-mode .topbar-phone { color: #ccc; }
+.topbar-theme-switch.dark-mode .topbar-switch-slider { 
+  left: calc(100% - 23px); 
+  background-color: #141b1f;
+}
+
+.topbar-theme-switch.dark-mode .topbar-sun { color: #64748b; }
+.topbar-theme-switch.dark-mode .topbar-moon { color: #f1f5f9; }
+
+/* ================= DARK MODE OVERRIDES FOR TOPBAR ================= */
+:global(body.dark-mode) .topbar { 
+  background-color: #0f1417 !important; 
+  border-bottom: 1px solid #1c252a; 
+}
+
+:global(body.dark-mode) .topbar-address,
+:global(body.dark-mode) .topbar-action-item,
+:global(body.dark-mode) .topbar-phone { 
+  color: #cbd5e1; 
+}
+
+:global(body.dark-mode) .topbar-action-item:hover,
+:global(body.dark-mode) .topbar-phone:hover {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .topbar-icon-content {
+  color: #36b5b5;
+}
 
 /* ================= RESPONSIVE OPTIMIZATION ================= */
 @media (max-width: 992px) {
-  .topbar-address { display: none; } /* Ẩn cụm địa chỉ dài trên Tablet/Mobile */
+  .topbar-address { display: none; }
   .topbar { justify-content: center !important; }
 }
 
@@ -106,16 +133,14 @@ body.dark-mode .topbar-phone { color: #ccc; }
   }
   .topbar-actions {
     width: 100%;
-    justify-content: space-between; /* Dàn đều 3 cụm ra 2 bên và giữa */
+    justify-content: space-between;
     gap: 5px;
   }
   
-  /* Thu nhỏ font để không bị rớt dòng trên màn hình bé */
   .topbar-action-item, .topbar-phone {
     font-size: 12px; 
   }
   
-  /* Chỉ ẩn chữ "Tư vấn" để nhường chỗ cho SĐT và chữ Cửa hàng */
   .topbar-text-consult { 
     display: none; 
   }

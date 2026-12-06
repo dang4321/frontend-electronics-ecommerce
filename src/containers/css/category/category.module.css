@@ -4,7 +4,7 @@
     width: 85%;
     margin: 0 auto;
     align-items: center;
-    justify-content: center; /* Căn giữa item */
+    justify-content: center;
 }
 
 .category-item-container {
@@ -37,21 +37,21 @@
     font-size: 18px;
     color: black;
     text-decoration: none;
-    transition: all 0.3s ease; /* Smooth transition for hover effects */
-    border: 2px solid transparent; /* Default border, becomes colored on hover */
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
 }
 
 .item:hover {
-    background-color: #f9f9f9;  /* Subtle background color change */
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); /* Stronger shadow for a lifted effect */
-    border: 2px solid #3498db; /* Blue border when hovered */
-    transform: translateY(-5px);  /* Slight upward movement */
+    background-color: #f9f9f9;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    border: 2px solid #218282;
+    transform: translateY(-5px);
 }
-
 
 .item img {
     max-width: 50px;
     margin-top: 10px;
+    transition: all 0.3s ease;
 }
 
 .phone {
@@ -62,6 +62,7 @@
 .phone img {
     max-width: 170px;
     max-height: 150px;
+    transition: all 0.3s ease;
 }
 
 /* Tablet */
@@ -110,5 +111,57 @@
         max-width: 120px;
         max-height: 100px;
         object-fit: contain;
+    }
+}
+
+/* ================= DARK MODE STYLES (ĐÃ FIX TRIỆT ĐỂ VIỀN ĐEN HOVER) ================= */
+:global(body.dark-mode) .category-item-container,
+:global(body.dark-mode) .category-item-container:last-child {
+    color: #f1f5f9 !important;
+}
+
+:global(body.dark-mode) .item {
+    background-color: #1c252a;
+    color: #f1f5f9;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    border: 2px solid #28343b;
+}
+
+/* Định dạng nền ảnh Dark Mode: Loại bỏ hoàn toàn inset shadow gây viền đen */
+:global(body.dark-mode) .item img {
+    background-color: #dbe2ea;
+    opacity: 0.85;
+    filter: brightness(0.9);
+    padding: 6px;
+    border-radius: 14px;
+    border: none;
+    box-shadow: none;
+}
+
+:global(body.dark-mode) .phone img {
+    padding: 10px;
+    border-radius: 16px;
+}
+
+/* Khi di chuột vào Card: Đổi nền trắng sáng mượt mà, không bóng tối xung quanh ảnh */
+:global(body.dark-mode) .item:hover {
+    background-color: #243036;
+    border-color: #36b5b5;
+    box-shadow: 0 8px 24px rgba(54, 181, 181, 0.2);
+    color: #36b5b5;
+}
+
+:global(body.dark-mode) .item:hover img {
+    background-color: #ffffff;
+    opacity: 1;
+    filter: brightness(1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 768px) {
+    :global(body.dark-mode) .item,
+    :global(body.dark-mode) .phone {
+        background: #1c252a;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     }
 }

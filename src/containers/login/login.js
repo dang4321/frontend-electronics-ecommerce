@@ -1,11 +1,11 @@
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Context } from './context';
+import { Context } from '../../contexts/AuthContext';
 import imgfoot from '../../img/logreg/z6477485754611_927f4860679801e4a4dc44ff262ad957.jpg';
 import imgside from '../../img/logreg/TGDD-540x270.png';
 import facebookIcon from '../../img/logreg/facebook.png';
 import styles from '../css/login/login.module.css';
-import { login, account, loginWithGoogle } from './userService';
+import { login, account, loginWithGoogle } from '../../services/userService';
 
 const Login = () => {
   const [stateInput, setStateInput] = useState({ user: '', pass: '', remember: false });
@@ -159,15 +159,6 @@ const Login = () => {
               <div className={`${styles.tabs} d-flex justify-content-center`}>
                 <Link className={location.pathname === '/login' ? styles.active : ''} to="/login">ĐĂNG NHẬP</Link>
                 <Link className={location.pathname === '/register' ? styles.active : ''} to="/register">ĐĂNG KÝ</Link>
-              </div>
-
-              {/* Bảng thông báo tài khoản Demo */}
-              <div className={styles.demoInfo}>
-                <p className="mb-1">Trang web Demo - Tài khoản trải nghiệm:</p>
-                <p className="mb-0">
-                  Tài khoản: <strong>demo</strong> <br/>
-                  Mật khẩu: <strong>123456789</strong>
-                </p>
               </div>
 
               <form onSubmit={handleLogin}>

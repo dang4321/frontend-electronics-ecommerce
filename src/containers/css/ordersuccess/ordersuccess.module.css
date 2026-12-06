@@ -7,6 +7,7 @@
     text-align: center;
     position: relative;
     overflow: hidden;
+    transition: background-color 0.3s ease;
 }
 
 .successIcon {
@@ -14,12 +15,14 @@
     color: #218282;
     margin-bottom: 20px;
     animation: bounce 1s infinite;
+    transition: color 0.3s ease;
 }
 
 .successTitle {
     font-size: 40px;
     font-weight: bold;
     color: #218282;
+    transition: color 0.3s ease;
 }
 
 .successMessage {
@@ -27,6 +30,7 @@
     margin-top: 10px;
     max-width: 600px;
     color: #333;
+    transition: color 0.3s ease;
 }
 
 .btnCustom {
@@ -36,7 +40,7 @@
     padding: 12px 30px;
     margin-top: 30px;
     font-size: 18px;
-    transition: background-color 0.3s ease;
+    transition: all 0.3s ease;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -46,6 +50,8 @@
 .btnCustom:hover {
     background-color: #1a6c6c;
     color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(33, 130, 130, 0.3);
 }
 
 @keyframes bounce {
@@ -58,4 +64,29 @@
     50% {
         transform: translateY(-10px);
     }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .successSection {
+    background-color: transparent;
+}
+
+:global(body.dark-mode) .successIcon,
+:global(body.dark-mode) .successTitle {
+    color: #36b5b5;
+}
+
+:global(body.dark-mode) .successMessage {
+    color: #cbd5e1;
+}
+
+:global(body.dark-mode) .btnCustom {
+    background-color: #218282;
+    color: #ffffff;
+}
+
+:global(body.dark-mode) .btnCustom:hover {
+    background-color: #1a6b6b;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(54, 181, 181, 0.4);
 }

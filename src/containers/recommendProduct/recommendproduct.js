@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
 import { useParams, Link } from 'react-router-dom';
-import { Context } from '../../containers/login/context';
+import { Context } from '../../contexts/AuthContext';
 import styles from '../css/recommendProduct/recommendproduct.module.css';
 import dfproduct from '../../img/dfproduct/dfimgproduct.png';
 
@@ -19,7 +19,6 @@ const RecommendProduct = () => {
     const fetchCollaborativeRecommendations = async () => {
       try {
         const username = user?.username;
-        // Sử dụng API_URL thay thế cho localhost
         const url = username
           ? `${API_URL}/api/v1/recommend/collaborative/${username}`
           : `${API_URL}/api/v1/recommend/collaborative`;
@@ -39,7 +38,6 @@ const RecommendProduct = () => {
   useEffect(() => {
     const fetchProductBasedRecommendations = async () => {
       try {
-        // Sử dụng API_URL cho API gợi ý theo sản phẩm
         const response = await axios.get(
           `${API_URL}/api/v1/recommend/product-based/${productId}`
         );
@@ -59,7 +57,7 @@ const RecommendProduct = () => {
   return (
     <div className="container mt-5">
       <div className={`row g-2 ${styles['detailproduct-contain-three']}`}>
-        {/* Product-Based Recommendations */}
+        {/* Product-Based Recommendations (Sản phẩm liên quan) */}
         <div
           className={`col-lg-6 col-md-6 col-12 ${styles['detailproduct-product-buy']}`}
         >
@@ -88,9 +86,18 @@ const RecommendProduct = () => {
                       alt={product.name}
                     />
                     <p className={styles['detailproduct-as']}>{product.name}</p>
-                    <p className={styles['detailproduct-price']}>
+
+                    {/* Hiển thị giá bán hiện tại (Giá giảm hoặc giá thường) */}
+                    <div className={styles['detailproduct-sale-price']}>
                       {(product.discount_price || product.price).toLocaleString()} đ
-                    </p>
+                    </div>
+
+                    {/* Hiển thị giá gốc gạch chân nếu có giá giảm */}
+                    {product.discount_price && product.discount_price < product.price ? (
+                      <div className={styles['detailproduct-old-price']}>
+                        {product.price.toLocaleString()} đ
+                      </div>
+                    ) : null}
                   </Link>
                 ))
               ) : (
@@ -100,7 +107,7 @@ const RecommendProduct = () => {
           </div>
         </div>
 
-        {/* Collaborative Recommendations */}
+        {/* Collaborative Recommendations (Sản phẩm gợi ý cho bạn) */}
         <div
           className={`col-lg-6 col-md-6 col-12 ${styles['detailproduct-container-box']}`}
         >
@@ -126,12 +133,18 @@ const RecommendProduct = () => {
                   />
                   <div className={styles['detailproduct-product-details']}>
                     <div>{product.name}</div>
+                    
+                    {/* Hiển thị giá bán hiện tại (Giá giảm hoặc giá thường) */}
                     <div className={styles['detailproduct-sale-price']}>
                       {(product.discount_price || product.price).toLocaleString()} đ
                     </div>
-                    <div className={styles['detailproduct-old-price']}>
-                      {product.price.toLocaleString()} đ
-                    </div>
+
+                    {/* Hiển thị giá gốc gạch chân nếu có giá giảm */}
+                    {product.discount_price && product.discount_price < product.price ? (
+                      <div className={styles['detailproduct-old-price']}>
+                        {product.price.toLocaleString()} đ
+                      </div>
+                    ) : null}
                   </div>
                 </Link>
               ))

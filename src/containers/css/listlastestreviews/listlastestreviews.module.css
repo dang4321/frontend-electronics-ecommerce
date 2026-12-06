@@ -2,6 +2,7 @@
   padding: 3rem 0;
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #ffffff;
+  transition: background-color 0.3s ease;
 }
 
 .section-header {
@@ -16,6 +17,7 @@
   letter-spacing: 2px;
   position: relative;
   display: inline-block;
+  transition: color 0.3s ease;
 }
 
 .section-title::after {
@@ -30,18 +32,18 @@
   border-radius: 2px;
 }
 
-/* FIX: Bỏ height fixed, dùng flex để card tự động co giãn nội dung */
+/* Review Card */
 .review-card {
   background: #ffffff;
   border-radius: 12px;
   text-decoration: none;
   color: #333333;
   position: relative;
-  height: 100%; /* Giúp các card cao bằng nhau trên cùng 1 hàng */
+  height: 100%;
   display: flex;
   flex-direction: column;
   border: 2px solid #e0e0e0;
-  transition: border-color 0.3s ease;
+  transition: all 0.3s ease;
   overflow: hidden;
 }
 
@@ -73,7 +75,7 @@
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  flex-grow: 1; /* Chiếm toàn bộ không gian còn lại của card */
+  flex-grow: 1;
   position: relative;
   z-index: 1;
 }
@@ -91,7 +93,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #218282;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, border-color 0.3s ease;
 }
 
 .review-card:hover .avatar {
@@ -101,7 +103,7 @@
 .user-info {
   flex: 1;
   text-align: left;
-  overflow: hidden; /* Ngăn tên user quá dài phá layout */
+  overflow: hidden;
 }
 
 .username {
@@ -112,6 +114,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
+  transition: color 0.3s ease;
 }
 
 .rating {
@@ -122,28 +125,30 @@
 .star {
   font-size: 1.5rem;
   color: #e0e0e0;
+  transition: color 0.3s ease;
 }
 
 .star.filled {
   color: #218282;
 }
 
-/* FIX: Loại bỏ line-clamp để hiển thị full comment */
 .comment {
   font-size: 0.95rem;
   color: #555555;
   line-height: 1.6;
-  flex-grow: 1; /* Đẩy tên sản phẩm xuống dưới cùng */
+  flex-grow: 1;
   margin-bottom: 1.5rem;
+  transition: color 0.3s ease;
 }
 
 .product-name {
   font-size: 1rem;
   font-weight: 600;
   color: #218282;
-  margin-top: auto; /* Luôn neo ở dưới cùng của thẻ */
+  margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px dashed #eeeeee; /* Thêm đường kẻ mờ phân tách */
+  border-top: 1px dashed #eeeeee;
+  transition: all 0.3s ease;
 }
 
 .error {
@@ -154,6 +159,7 @@
 .no-reviews {
   font-size: 1rem;
   color: #555555;
+  transition: color 0.3s ease;
 }
 
 @keyframes pulseStar {
@@ -162,7 +168,7 @@
   100% { transform: scale(1); }
 }
 
-/* === LOADING SPINNER (NEW) === */
+/* === LOADING SPINNER === */
 .loading-container {
   display: flex;
   flex-direction: column;
@@ -172,6 +178,7 @@
   color: #218282;
   font-weight: 600;
   font-size: 1.1rem;
+  transition: color 0.3s ease;
 }
 
 .spinner {
@@ -182,8 +189,72 @@
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 10px;
+  transition: border-color 0.3s ease;
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .reviews-section {
+  background: transparent;
+}
+
+:global(body.dark-mode) .section-title {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .section-title::after {
+  background: linear-gradient(90deg, transparent, #36b5b5, transparent);
+}
+
+:global(body.dark-mode) .review-card {
+  background: #1c252a;
+  border-color: #28343b;
+  color: #f1f5f9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+:global(body.dark-mode) .review-card:hover {
+  border-color: #36b5b5;
+  background: #243036;
+}
+
+:global(body.dark-mode) .avatar {
+  border-color: #36b5b5;
+}
+
+:global(body.dark-mode) .username {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .star {
+  color: #32434b;
+}
+
+:global(body.dark-mode) .star.filled {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .comment {
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .product-name {
+  color: #36b5b5;
+  border-top-color: #28343b;
+}
+
+:global(body.dark-mode) .no-reviews {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .loading-container {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .spinner {
+  border-color: #28343b;
+  border-top-color: #36b5b5;
 }

@@ -7,10 +7,10 @@
   min-width: 180px;
   display: flex;
   flex-direction: column;
-  height: 100%; /* Cực kỳ quan trọng để grid tự kéo dãn thẻ */
+  height: 100%;
   text-decoration: none;
   color: inherit;
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .product-card:hover {
@@ -25,11 +25,12 @@
   border-radius: 5px;
   margin-bottom: 15px;
   flex-shrink: 0;
+  transition: transform 0.3s ease, filter 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
 }
 
-/* ================== KHỐI THÔNG TIN ================== */
+/* KHỐI THÔNG TIN */
 .product-info {
-  flex: 1 1 auto; /* Phình to chiếm hết khoảng trống thừa trong thẻ */
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
 }
@@ -39,17 +40,19 @@
   margin: 0 0 10px 0;
   font-size: 1.05rem;
   line-height: 1.4;
-  /* Đã gỡ bỏ line-clamp và overflow: hidden để chữ hiển thị đầy đủ */
+  color: #1e293b;
+  transition: color 0.3s ease;
 }
 
 .product-promo {
   color: #dc3545;
   font-size: 0.95rem;
   margin-bottom: 15px;
-  margin-top: auto; /* MA THUẬT: Đẩy chữ "Giá quá rẻ" luôn sát xuống dưới */
+  margin-top: auto;
+  transition: color 0.3s ease;
 }
 
-/* ================== KHỐI GIÁ TIỀN ================== */
+/* KHỐI GIÁ TIỀN */
 .product-pricing {
   width: 100%;
 }
@@ -59,14 +62,15 @@
   color: #666; 
   font-size: 0.95rem;
   margin-bottom: 5px;
-  min-height: 22px; /* Dành sẵn chỗ trống cho các sản phẩm không có giá cũ */
+  min-height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.3s ease;
 }
 
 .product-new-price {
-  background-color: #218282; /* Giữ màu xanh Primary của bạn */
+  background-color: #218282;
   color: #fff;
   padding: 8px 10px;
   border-radius: 5px;
@@ -74,9 +78,10 @@
   font-size: 1.1rem;
   margin-bottom: 0;
   width: 100%;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* ================== THANH TIÊU ĐỀ ================== */
+/* THANH TIÊU ĐỀ */
 .product-category-bar {
   background-color: #218282; 
   padding: 10px 15px;
@@ -84,6 +89,7 @@
   justify-content: space-between;
   align-items: center;
   border-radius: 5px 5px 0 0;
+  transition: background-color 0.3s ease;
 }
 
 .popularproduct-category-bar {
@@ -96,21 +102,23 @@
   font-weight: bold;
   margin-left: 20px;
   font-size: 0.9rem;
+  transition: color 0.2s ease;
 }
 
-/* ================== GRID / FLEX LAYOUT ================== */
+/* GRID / FLEX LAYOUT */
 .product-wrapper {
   display: grid;
   gap: 15px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  align-items: stretch; /* Ép thẻ cao bằng nhau trên PC */
+  align-items: stretch;
 }
 
 .no-products {
   text-align: center;
   color: #666;
   font-style: italic;
-  grid-column: 1 / -1; /* Chiếm toàn bộ hàng nếu không có SP */
+  grid-column: 1 / -1;
+  transition: color 0.3s ease;
 }
 
 .product-category-links {
@@ -122,7 +130,7 @@
   margin-left: 5px;
 }
 
-/* ================== RESPONSIVE ================== */
+/* RESPONSIVE */
 @media (max-width: 992px) and (min-width: 768px) {
   .product-wrapper {
     grid-template-columns: repeat(4, 1fr);
@@ -154,7 +162,7 @@
     flex-wrap: nowrap;
     gap: 10px;
     padding-bottom: 10px;
-    align-items: stretch; /* Ép thẻ cao bằng nhau trên Mobile */
+    align-items: stretch;
   }
 
   .product-card {
@@ -189,4 +197,59 @@
   .product-category-links a:last-child {
     display: inline-block !important;
   }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .product-card {
+  background-color: #1c252a;
+  border: 1px solid #28343b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .product-card:hover {
+  background-color: #243036;
+  border-color: #36b5b5;
+  box-shadow: 0 4px 14px rgba(54, 181, 181, 0.15);
+}
+
+:global(body.dark-mode) .product-card img {
+  background-color: #dbe2ea;
+  opacity: 0.88;
+  filter: brightness(0.88);
+  padding: 4px;
+}
+
+:global(body.dark-mode) .product-title {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .product-promo {
+  color: #f87171;
+}
+
+:global(body.dark-mode) .product-old-price {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .product-new-price {
+  background-color: #186262;
+  color: #ffffff;
+}
+
+:global(body.dark-mode) .product-category-bar,
+:global(body.dark-mode) .popularproduct-category-bar {
+  background-color: #186262 !important;
+}
+
+:global(body.dark-mode) .no-products {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .product-wrapper::-webkit-scrollbar-thumb {
+  background-color: #36b5b5;
+}
+
+:global(body.dark-mode) .product-wrapper::-webkit-scrollbar-track {
+  background-color: #1c252a;
 }

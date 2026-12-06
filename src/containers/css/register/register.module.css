@@ -5,13 +5,15 @@
   align-items: center;
   min-height: calc(100vh - 150px);
   padding: 20px;
-  background-color: #f8f9fa; /* Thêm màu nền nhẹ để form nổi bật hơn */
+  background-color: #f8f9fa;
+  transition: background-color 0.3s ease;
 }
 
 .leftSideImg {
   width: 100%;
   max-width: 450px;
   object-fit: contain;
+  transition: filter 0.3s ease, opacity 0.3s ease;
 }
 
 .rightSide {
@@ -20,9 +22,10 @@
   max-width: 420px;
   width: 100%;
   margin: 0 auto;
-  border-radius: 12px; /* Bo góc to hơn, hiện đại hơn */
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08); /* Đổ bóng mềm mại hơn */
-  border: 1px solid #eaeaea; /* Viền nhạt tinh tế */
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  border: 1px solid #eaeaea;
+  transition: all 0.3s ease;
 }
 
 .tabs {
@@ -33,15 +36,15 @@
   font-weight: 600;
   margin: 0 15px;
   font-size: 16px;
-  color: #a0a0a0; /* Màu mặc định khi chưa active */
+  color: #a0a0a0;
   text-decoration: none;
   padding-bottom: 5px;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, border-color 0.3s ease;
 }
 
 .tabs .active {
   color: #000;
-  border-bottom: 2px solid #000; /* Gạch dưới nút đang chọn */
+  border-bottom: 2px solid #000;
 }
 
 .tabs a:hover {
@@ -54,6 +57,7 @@
   border-radius: 8px;
   padding: 12px 15px;
   font-size: 15px;
+  color: #1e293b;
   transition: all 0.3s ease;
 }
 
@@ -95,21 +99,22 @@
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
+  transition: color 0.3s ease;
 }
 
 .forgotPassword:hover {
   text-decoration: underline;
 }
 
-/* KHU VỰC NÚT SOCIAL LOGIN CỦA BẠN ĐƯỢC FIX TẠI ĐÂY */
+/* KHU VỰC NÚT SOCIAL LOGIN */
 .socialContainer {
   margin-top: 20px;
 }
 
 .socialButtons {
   display: flex;
-  justify-content: center; /* Canh giữa */
-  gap: 15px; /* Khoảng cách đều giữa 2 nút */
+  justify-content: center;
+  gap: 15px;
   align-items: center;
 }
 
@@ -118,16 +123,16 @@
   background-color: white;
   color: #3b5998;
   font-weight: 500;
-  height: 40px; /* Bắt buộc set height 40px để ngang bằng với iframe của Google */
+  height: 40px;
   padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border-radius: 4px;
-  transition: background-color 0.2s;
+  transition: all 0.3s ease;
   cursor: pointer;
-  width: 100%; /* Cho phép dãn đều */
+  width: 100%;
   max-width: 200px;
 }
 
@@ -140,7 +145,6 @@
   height: 20px;
 }
 
-/* Căn chỉnh lại Google Button để không phá layout */
 .googleWrapper {
   display: flex;
   justify-content: center;
@@ -155,6 +159,7 @@
   height: 120px;
   object-fit: cover;
   display: block;
+  transition: filter 0.3s ease;
 }
 
 .loadingOverlay {
@@ -165,9 +170,10 @@
   justify-content: center;
   align-items: center;
   z-index: 9999;
+  transition: background 0.3s ease;
 }
 
-/* RESPONSIVE MOBILE TỐI ƯU LẠI */
+/* RESPONSIVE MOBILE */
 @media (max-width: 768px) {
   .containerLogin {
     padding: 10px;
@@ -175,7 +181,7 @@
   }
 
   .leftSideImg {
-    display: none; /* Ẩn ảnh bên trái để form rộng rãi hơn */
+    display: none;
   }
 
   .rightSide {
@@ -185,15 +191,101 @@
   }
 
   .socialButtons {
-    flex-direction: column; /* Trên mobile, 2 nút xếp dọc sẽ đẹp và đỡ chữ bị chen chúc */
+    flex-direction: column;
     gap: 10px;
   }
 
   .socialBtnFb, .googleWrapper {
-    max-width: 100%; /* Nút full width trên mobile */
+    max-width: 100%;
   }
 
   .wave img {
     height: 70px;
   }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .containerLogin {
+  background-color: #12181b;
+}
+
+:global(body.dark-mode) .leftSideImg {
+  filter: brightness(0.85);
+  opacity: 0.9;
+}
+
+:global(body.dark-mode) .rightSide {
+  background-color: #1c252a;
+  border-color: #28343b;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+:global(body.dark-mode) .tabs a {
+  color: #64748b;
+}
+
+:global(body.dark-mode) .tabs .active {
+  color: #36b5b5;
+  border-bottom-color: #36b5b5;
+}
+
+:global(body.dark-mode) .tabs a:hover {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .formControl {
+  background-color: #243036;
+  border-color: #32434b;
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .formControl::placeholder {
+  color: #64748b;
+}
+
+:global(body.dark-mode) .formControl:focus {
+  border-color: #36b5b5;
+  box-shadow: 0 0 0 2px rgba(54, 181, 181, 0.25);
+  background-color: #1c252a;
+}
+
+:global(body.dark-mode) .loginBtn {
+  background-color: #218282;
+  color: #ffffff;
+}
+
+:global(body.dark-mode) .loginBtn:hover:not(:disabled) {
+  background-color: #1a6b6b;
+}
+
+:global(body.dark-mode) .loginBtn:disabled {
+  background-color: #32434b;
+  color: #64748b;
+}
+
+:global(body.dark-mode) .forgotPassword {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .socialBtnFb {
+  background-color: #243036;
+  border-color: #32434b;
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .socialBtnFb:hover {
+  background-color: #1c252a;
+  border-color: #36b5b5;
+}
+
+:global(body.dark-mode) .wave img {
+  filter: brightness(0.7) opacity(0.8);
+}
+
+:global(body.dark-mode) .loadingOverlay {
+  background: rgba(15, 23, 42, 0.85);
+}
+
+:global(body.dark-mode) .loadingOverlay :global(.spinner-border) {
+  color: #36b5b5 !important;
 }

@@ -5,16 +5,17 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import Topbar from './containers/topbar/topbar';
 import Header from './containers/header/header';
 import Footer from './containers/footer/footer';
-import { ContextProvider, Context } from './containers/login/context'; 
-import { setupAxiosInterceptors } from './containers/login/userService';
+import CookieBanner from './containers/cookiebanner/CookieBanner';
+import { ContextProvider, Context } from './contexts/AuthContext'; 
+import { setupAxiosInterceptors } from './services/userService';
+import { ThemeProvider } from './contexts/ThemeContext'; 
 
-// Tách ra một component nội bộ để có thể xài được useNavigate và useContext
 const AppContent = () => {
   const navigate = useNavigate();
   const { logoutContext } = useContext(Context);
 
   useEffect(() => {
-    // Kích hoạt đánh chặn token tự động cho toàn bộ app
+    // Kích hoạt/Cập nhật navigate và logoutContext cho Axios Interceptor
     setupAxiosInterceptors(navigate, logoutContext);
   }, [navigate, logoutContext]);
 
@@ -32,6 +33,9 @@ const AppContent = () => {
       <div className='footer'>
         <Footer />
       </div>
+
+      {/* Hiển thị Popup Cookie ở cấp toàn trang */}
+      <CookieBanner />
     </div>
   );
 };
@@ -39,7 +43,10 @@ const AppContent = () => {
 function App() {
   return (
     <ContextProvider>
-      <AppContent />
+      {/* Bọc toàn bộ ứng dụng trong ThemeProvider */}
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </ContextProvider>
   );
 }

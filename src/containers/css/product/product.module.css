@@ -10,7 +10,7 @@
   height: 100%; 
   text-decoration: none;
   color: inherit;
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .product-card:hover {
@@ -25,6 +25,7 @@
   border-radius: 5px;
   margin-bottom: 15px;
   flex-shrink: 0;
+  transition: transform 0.3s ease, filter 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
 }
 
 /* ================== KHỐI THÔNG TIN ================== */
@@ -39,6 +40,8 @@
   margin: 0 0 10px 0;
   font-size: 1.05rem;
   line-height: 1.4;
+  color: #1e293b;
+  transition: color 0.3s ease;
 }
 
 .product-promo {
@@ -46,6 +49,7 @@
   font-size: 0.95rem;
   margin-bottom: 15px;
   margin-top: auto; 
+  transition: color 0.3s ease;
 }
 
 /* ================== KHỐI GIÁ TIỀN ================== */
@@ -62,6 +66,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.3s ease;
 }
 
 .product-new-price {
@@ -73,6 +78,7 @@
   font-size: 1.1rem;
   margin-bottom: 0;
   width: 100%;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ================== THANH TIÊU ĐỀ ================== */
@@ -83,6 +89,7 @@
   justify-content: space-between;
   align-items: center;
   border-radius: 5px 5px 0 0;
+  transition: background-color 0.3s ease;
 }
 
 .newsproduct-category-bar {
@@ -95,6 +102,7 @@
   font-weight: bold;
   margin-left: 20px;
   font-size: 0.9rem;
+  transition: color 0.2s ease;
 }
 
 .product-category-links {
@@ -119,34 +127,37 @@
   text-align: center;
   color: #666;
   padding: 20px 0;
+  transition: color 0.3s ease;
 }
 
-/* === LOADING SPINNER (NEW) === */
+/* === LOADING SPINNER === */
 .loading-container {
-  grid-column: 1 / -1; /* Ép vào giữa Grid */
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 40px 0;
-  color: #218282; /* Màu mặc định */
+  color: #218282;
   font-weight: 600;
   font-size: 1.1rem;
   width: 100%;
+  transition: color 0.3s ease;
 }
 
 .spinner {
   width: 40px;
   height: 40px;
   border: 4px solid #e0e0e0;
-  border-top-color: #218282; /* Màu mặc định */
+  border-top-color: #218282;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 10px;
+  transition: border-color 0.3s ease;
 }
 
 .spinner-red {
-  border-top-color: red !important; /* Dành riêng cho Sản phẩm Mới */
+  border-top-color: red !important;
 }
 
 .text-red {
@@ -193,7 +204,7 @@
   }
 
   .loading-container {
-    width: 100vw; /* Giữ spinner ở giữa màn hình điện thoại */
+    width: 100vw;
   }
 
   .product-card {
@@ -228,4 +239,72 @@
   .product-category-links a:last-child {
     display: inline-block !important;
   }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .product-card {
+  background-color: #1c252a;
+  border: 1px solid #28343b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .product-card:hover {
+  background-color: #243036;
+  border-color: #36b5b5;
+  box-shadow: 0 4px 14px rgba(54, 181, 181, 0.15);
+}
+
+/* Lớp phủ hạ độ sáng cho ảnh nền trắng */
+:global(body.dark-mode) .product-card img {
+  background-color: #dbe2ea;
+  opacity: 0.88;
+  filter: brightness(0.88);
+  padding: 4px;
+}
+
+:global(body.dark-mode) .product-title {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .product-promo {
+  color: #f87171;
+}
+
+:global(body.dark-mode) .product-old-price {
+  color: #64748b;
+}
+
+:global(body.dark-mode) .product-new-price {
+  background-color: #cc0000;
+  color: #ffffff;
+}
+
+:global(body.dark-mode) .product-category-bar {
+  background-color: #186262;
+}
+
+:global(body.dark-mode) .newsproduct-category-bar {
+  background-color: #990000 !important;
+}
+
+:global(body.dark-mode) .no-product {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .loading-container {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .spinner {
+  border-color: #28343b;
+  border-top-color: #36b5b5;
+}
+
+:global(body.dark-mode) .spinner-red {
+  border-top-color: #ff4d4d !important;
+}
+
+:global(body.dark-mode) .text-red {
+  color: #ff4d4d !important;
 }

@@ -2,6 +2,7 @@
   padding: 20px;
   background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
   border-radius: 12px;
+  transition: all 0.3s ease;
 }
 
 .news-card {
@@ -12,7 +13,7 @@
   text-decoration: none;
   color: #333;
   overflow: hidden;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease;
 }
 
 .news-card:hover {
@@ -23,10 +24,10 @@
 
 .news-card img {
   width: 100%;
-  max-height: 150px; /* Ảnh nhỏ cho tin tức bình thường */
+  max-height: 150px;
   object-fit: cover;
   border-radius: 10px;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, filter 0.3s ease, opacity 0.3s ease;
 }
 
 .news-card:hover img {
@@ -44,10 +45,12 @@
   position: relative;
   padding-left: 28px;
   line-height: 1.4;
+  color: #1e293b;
+  transition: color 0.3s ease;
 }
 
 .news-card h5::before {
-  content: '\f1ea'; /* Font Awesome newspaper icon */
+  content: '\f1ea';
   font-family: 'Font Awesome 5 Free';
   font-weight: 900;
   position: absolute;
@@ -64,17 +67,18 @@
   line-height: 1.5;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 3; /* Giới hạn 3 dòng cho tin tức bình thường */
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
+  transition: color 0.3s ease;
 }
 
 .featured-news {
   padding: 20px;
-  border: 2px solid #ff0000; /* Viền đỏ cho tin tức nổi bật */
+  border: 2px solid #ff0000;
 }
 
 .featured-news img {
-  max-height: 250px; /* Ảnh lớn hơn cho tin tức nổi bật */
+  max-height: 250px;
 }
 
 .featured-news h5 {
@@ -84,8 +88,8 @@
 
 .featured-news p {
   font-size: 14px;
-  -webkit-line-clamp: unset; /* Hiển thị toàn bộ tóm tắt nếu ngắn */
-  max-height: 100px; /* Giới hạn chiều cao tối đa */
+  -webkit-line-clamp: unset;
+  max-height: 100px;
 }
 
 .news-category-bar {
@@ -96,6 +100,7 @@
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  transition: background 0.3s ease;
 }
 
 .news-category-bar span {
@@ -141,32 +146,33 @@
   align-items: start;
 }
 
-/* === SPINNER LOADING (NEW) === */
+/* === SPINNER LOADING === */
 .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 40px 0;
-  color: #ff0000; /* Dùng màu đỏ cho hợp với News */
+  color: #ff0000;
   font-weight: 600;
   font-size: 1.1rem;
+  transition: color 0.3s ease;
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #ffe6e6; /* Đỏ nhạt */
-  border-top-color: #ff0000; /* Đỏ đậm */
+  border: 4px solid #ffe6e6;
+  border-top-color: #ff0000;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 10px;
+  transition: border-color 0.3s ease;
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-/* ============================= */
 
 @media (max-width: 992px) and (min-width: 768px) {
   .regular-news {
@@ -211,26 +217,26 @@
   }
 
   .regular-news .news-card {
-    flex: 0 0 220px; /* Chiều rộng cố định */
-    width: 220px; /* Đảm bảo đồng nhất chiều rộng */
-    height: 300px; /* Chiều cao cố định */
+    flex: 0 0 220px;
+    width: 220px;
+    height: 300px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
 
   .regular-news .news-card img {
-    max-height: 140px; /* Điều chỉnh ảnh để vừa thẻ */
+    max-height: 140px;
   }
 
   .regular-news .news-card h5 {
     font-size: 14px;
-    min-height: 44px; /* Đảm bảo tiêu đề đồng nhất */
+    min-height: 44px;
   }
 
   .regular-news .news-card p {
     font-size: 12px;
-    max-height: 54px; /* Giới hạn tóm tắt để vừa thẻ */
+    max-height: 54px;
   }
 
   .featured-news img {
@@ -271,4 +277,58 @@
 .news-category-links a {
   display: inline-block;
   margin-right: 12px;
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .news-container {
+  background: #1c252a;
+  border: 1px solid #28343b;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+:global(body.dark-mode) .news-category-bar {
+  background: linear-gradient(90deg, #990000 0%, #660000 100%);
+}
+
+:global(body.dark-mode) .news-card {
+  background-color: #243036;
+  border: 1px solid #32434b;
+  color: #f1f5f9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+:global(body.dark-mode) .news-card:hover {
+  background: linear-gradient(135deg, #243036 0%, #362224 100%);
+  border-color: #ff4d4d;
+  box-shadow: 0 8px 20px rgba(255, 77, 77, 0.15);
+}
+
+:global(body.dark-mode) .news-card img {
+  filter: brightness(0.88);
+  opacity: 0.9;
+}
+
+:global(body.dark-mode) .news-card h5 {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .news-card h5::before {
+  color: #ff4d4d;
+}
+
+:global(body.dark-mode) .news-card p {
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .featured-news {
+  border-color: #ff4d4d;
+}
+
+:global(body.dark-mode) .loading-container {
+  color: #ff4d4d;
+}
+
+:global(body.dark-mode) .spinner {
+  border-color: #362224;
+  border-top-color: #ff4d4d;
 }

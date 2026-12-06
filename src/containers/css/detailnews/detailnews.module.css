@@ -1,373 +1,599 @@
-.container {
-  background-color: #fff;
+/* Container chính */
+.pageContainer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px 40px 16px;
+  background-color: #f8fafc;
   min-height: 100vh;
-  padding: 20px 15px;
-  color: #333;
-  font-family: 'Arial', sans-serif;
+  transition: background-color 0.3s ease;
 }
 
-.header {
-  margin-top: 30px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.9));
-  padding: 15px 20px;
-  z-index: 1000;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+/* Breadcrumb Navigation */
+.breadcrumbNav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 20px;
 }
 
-.backButton {
-  display: flex;
-  align-items: center;
+.breadcrumbLink {
+  color: #64748b;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.breadcrumbLink:hover {
+  color: #218282;
+}
+
+.breadcrumbButton {
   background: none;
   border: none;
-  color: #218282;
-  font-size: 1rem;
-  font-weight: 600;
-  padding: 8px 12px;
-  border-radius: 20px;
+  padding: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-.backButton:hover {
-  background-color: #218282;
-  color: #fff;
-  transform: translateX(-3px);
-}
-
-.headerContent {
-  flex-grow: 1;
-  text-align: center;
-}
-
-.title {
-  font-size: 2.5rem;
-  font-weight: 700;
+.breadcrumbButton:hover {
   color: #218282;
-  margin-bottom: 5px;
-  line-height: 1.3;
+  text-decoration: underline;
 }
 
-.meta {
-  font-size: 0.95rem;
-  color: #666;
+.breadcrumbSeparator {
+  color: #cbd5e1;
+}
+
+.breadcrumbActive {
+  color: #218282;
+  font-weight: 700;
+}
+
+/* Khối bài viết */
+.articleCard {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  border: 1px solid #edf2f7;
+  padding: 32px;
+  transition: all 0.3s ease;
+}
+
+/* Article Header */
+.articleHeader {
+  margin-bottom: 24px;
+}
+
+/* Nút quay lại trên đầu bài viết */
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  border: 1.5px solid #218282;
+  color: #218282;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 36px;
+}
+
+.backBtn:hover {
+  background-color: #218282;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Thẻ Badge Danh mục (TIN TỨC SẢN PHẨM) */
+.badgeCategory {
+  display: block; 
+  width: fit-content;
+  background-color: #e6fffa;
+  color: #218282;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+  letter-spacing: 0.05em;
+  border: 1px solid #b2f5ea;
+  transition: all 0.3s ease;
+}
+
+.articleTitle {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.35;
+  margin-bottom: 14px;
+  transition: color 0.3s ease;
+}
+
+.metaRow {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: #64748b;
+  transition: color 0.3s ease;
+}
+
+.metaDot {
+  color: #cbd5e1;
+}
+
+/* Action Bar (Share & Bookmark) */
+.actionBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 20px;
+  background-color: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 28px;
+  transition: all 0.3s ease;
+}
+
+.shareGroup {
+  display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.meta i {
-  margin-right: 5px;
+.shareTitle {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #475569;
+  transition: color 0.3s ease;
 }
 
-.imageContainer {
-  max-width: 1000px;
-  margin: 30px auto;
-  overflow: hidden;
-  position: relative;
-}
-
-.image {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-  transition: transform 0.4s ease;
-  object-fit: cover;
-}
-
-.image:hover {
-  transform: scale(1.03);
-}
-
-.summaryContainer {
-  max-width: 900px;
-  margin: 0 auto 30px;
-}
-
-.summary {
-  font-size: 1.25rem;
-  font-style: italic;
-  color: #444;
-  line-height: 1.7;
-  padding: 20px;
-  background-color: #f9f9f9;
-  border-left: 5px solid #218282;
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.shareContainer {
-  max-width: 900px;
-  margin: 20px auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.shareLabel {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #333;
-}
-
-.shareIcon {
-  color: #218282;
-  font-size: 1.3rem;
-  padding: 10px;
+.socialIcon {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
-  position: relative;
-}
-
-.shareIcon:hover {
-  background-color: #218282;
-  color: #fff;
-  transform: scale(1.1);
-}
-
-.shareIcon[title]:hover:after {
-  content: attr(title);
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: #333;
-  color: #fff;
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  white-space: nowrap;
-  z-index: 10;
-}
-
-.copyButton,
-.bookmarkButton {
-  background: none;
-  border: 1px solid #218282;
-  color: #218282;
-  padding: 8px 16px;
-  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  text-decoration: none;
   font-size: 0.9rem;
-  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.socialIcon:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+  color: #ffffff;
+}
+
+.fb { background-color: #1877f2; }
+.tw { background-color: #1da1f2; }
+.in { background-color: #0a66c2; }
+
+.buttonGroup {
   display: flex;
   align-items: center;
-  gap: 6px;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  gap: 10px;
 }
 
-.copyButton:hover,
-.bookmarkButton:hover {
-  background-color: #218282;
-  color: #fff;
-}
-
-.bookmarkButton:disabled {
-  border: 1px solid #b0bec5;
-  color: #b0bec5;
-  cursor: not-allowed;
-}
-
-.contentContainer {
-  max-width: 900px;
-  margin: 0 auto 50px;
-}
-
-.content {
-  font-size: 1.15rem;
-  line-height: 1.9;
-  color: #333;
-}
-
-.content img {
-  display: block;
-  max-width: 80%;
-  height: auto;
+.actionBtnOutline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 14px;
   border-radius: 8px;
-  margin: 20px auto;
-  loading: lazy;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.content p {
-  margin-bottom: 1.6rem;
+.actionBtnOutline:hover {
+  border-color: #218282;
+  color: #218282;
+  background-color: #e6fffa;
+}
+
+.actionBtnTeal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #218282;
+  border: 1px solid #218282;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.actionBtnTeal:hover {
+  background-color: #1a6565;
+  box-shadow: 0 4px 10px rgba(33, 130, 130, 0.2);
+}
+
+/* Ảnh đại diện */
+.imageWrapper {
+  width: 100%;
+  max-height: 480px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  background-color: #f1f5f9;
+  transition: background-color 0.3s ease;
+}
+
+.featuredImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Tóm tắt Lead Summary */
+.summaryBox {
+  background-color: #e6fffa;
+  border-left: 4px solid #218282;
+  padding: 18px 22px;
+  border-radius: 0 10px 10px 0;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.summaryText {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.6;
+  margin: 0;
+  transition: color 0.3s ease;
+}
+
+/* Nội dung bài viết (Content Formatted) */
+.contentContainer {
+  margin-bottom: 40px;
+}
+
+.contentFormatted {
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: #334155;
+  transition: color 0.3s ease;
+}
+
+.contentFormatted p {
+  margin-bottom: 1.5rem;
   text-align: justify;
 }
 
-.content p:has(img) + p {
-  text-align: center;
-  font-size: 0.95rem;
-  color: #555;
-  font-style: italic;
-  margin: -10px auto 20px;
-  max-width: 80%;
+.contentFormatted img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin: 24px auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.content strong {
-  color: #218282;
-  font-weight: 600;
+.contentFormatted strong {
+  color: #0f172a;
+  font-weight: 700;
+  transition: color 0.3s ease;
 }
 
-.footer {
-  max-width: 900px;
-  margin: 30px auto;
-  padding: 20px;
-  background-color: #f9f9f9;
-  border-top: 1px solid #e0e0e0;
+.contentFormatted ul,
+.contentFormatted ol {
+  margin-bottom: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.contentFormatted li {
+  margin-bottom: 0.5rem;
+}
+
+/* Article Footer */
+.articleFooter {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-radius: 6px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 40px;
+  transition: border-color 0.3s ease;
 }
 
-.footerBackButton,
-.footerTopButton {
-  display: flex;
+.footerBtnOutline {
+  display: inline-flex;
   align-items: center;
-  background: none;
-  border: 1px solid #218282;
+  background-color: #ffffff;
+  border: 1.5px solid #218282;
   color: #218282;
-  font-size: 1rem;
-  font-weight: 500;
-  padding: 8px 16px;
-  border-radius: 20px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.footerBackButton:hover,
-.footerTopButton:hover {
-  background-color: #218282;
-  color: #fff;
-}
-
-.footerBackButton i,
-.footerTopButton i {
-  margin-right: 8px;
-}
-
-.loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  font-size: 1.4rem;
-  color: #218282;
-  gap: 12px;
-}
-
-.error {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  font-size: 1.4rem;
-  color: #dc3545;
-  gap: 12px;
-}
-
-.notification {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 1000;
-  animation: slideIn 0.5s ease-in-out;
-}
-
-.notificationContent {
-  background: linear-gradient(135deg, #218282, #1a6565);
-  color: #ffffff;
-  padding: 15px 25px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 20px;
   border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.footerBtnOutline:hover {
+  background-color: #218282;
+  color: #ffffff;
+}
+
+.footerBtnTeal {
+  display: inline-flex;
+  align-items: center;
+  background-color: #218282;
+  border: 1.5px solid #218282;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.footerBtnTeal:hover {
+  background-color: #1a6565;
+  box-shadow: 0 4px 10px rgba(33, 130, 130, 0.2);
+}
+
+/* Toast Notification */
+.notificationToast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toastContent {
+  background-color: #218282;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  font-size: 16px;
-  font-weight: 500;
+  box-shadow: 0 6px 16px rgba(33, 130, 130, 0.3);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
-.notificationContent i {
-  font-size: 24px;
-  color: #e6fffa;
-}
-
-@keyframes slideIn {
+@keyframes slideUp {
   from {
-    transform: translateX(100%);
+    transform: translateY(100%);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
+    transform: translateY(0);
     opacity: 1;
   }
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .header {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 10px 15px;
-  }
-
-  .headerContent {
-    text-align: left;
-  }
-
-  .title {
-    font-size: 1.8rem;
-  }
-
-  .meta {
-    font-size: 0.9rem;
-  }
-
-  .imageContainer {
-    margin: 20px 10px;
-  }
-
-  .summary {
-    font-size: 1.1rem;
-    padding: 15px;
-  }
-
-  .content {
-    font-size: 1rem;
-  }
-
-  .content img {
-    max-width: 100%;
-  }
-
-  .content p:has(img) + p {
-    max-width: 100%;
-  }
-
-  .footer {
-    flex-direction: column;
-    gap: 15px;
-  }
+/* Loading & Error States */
+.loadingState,
+.errorState {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 40px;
+  text-align: center;
 }
 
-@media (max-width: 576px) {
-  .shareContainer {
-    flex-wrap: wrap;
+.loadingState {
+  color: #218282;
+  font-weight: 600;
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid #e2e8f0;
+  border-top-color: #218282;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.errorState i {
+  font-size: 2.5rem;
+  color: #ef4444;
+}
+
+.actionBtnPrimary {
+  margin-top: 16px;
+  padding: 10px 20px;
+  background-color: #218282;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .pageContainer {
+    padding: 12px 10px 30px 10px;
   }
 
-  .shareIcon,
-  .copyButton,
-  .bookmarkButton {
-    font-size: 0.85rem;
-    padding: 8px;
+  .articleCard {
+    padding: 20px 16px;
+    border-radius: 12px;
   }
 
-  .footerBackButton,
-  .footerTopButton {
+  .articleTitle {
+    font-size: 1.5rem;
+  }
+
+  .actionBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .shareGroup {
+    justify-content: space-between;
+  }
+
+  .buttonGroup {
+    width: 100%;
+  }
+
+  .buttonGroup button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .summaryText {
+    font-size: 0.98rem;
+  }
+
+  .contentFormatted {
+    font-size: 0.98rem;
+  }
+
+  .articleFooter {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footerBtnOutline,
+  .footerBtnTeal {
     width: 100%;
     justify-content: center;
   }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .pageContainer {
+  background-color: #12181b;
+}
+
+:global(body.dark-mode) .breadcrumbLink,
+:global(body.dark-mode) .breadcrumbButton {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .breadcrumbLink:hover,
+:global(body.dark-mode) .breadcrumbButton:hover {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .breadcrumbSeparator {
+  color: #475569;
+}
+
+:global(body.dark-mode) .breadcrumbActive {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .articleCard {
+  background-color: #1c252a;
+  border-color: #28343b;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+:global(body.dark-mode) .backBtn,
+:global(body.dark-mode) .footerBtnOutline {
+  background-color: #243036;
+  border-color: #36b5b5;
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .backBtn:hover,
+:global(body.dark-mode) .footerBtnOutline:hover {
+  background-color: #218282;
+  color: #ffffff;
+}
+
+:global(body.dark-mode) .badgeCategory {
+  background-color: rgba(54, 181, 181, 0.15);
+  color: #36b5b5;
+  border-color: rgba(54, 181, 181, 0.3);
+}
+
+:global(body.dark-mode) .articleTitle,
+:global(body.dark-mode) .summaryText,
+:global(body.dark-mode) .contentFormatted strong {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .metaRow {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .metaDot {
+  color: #475569;
+}
+
+:global(body.dark-mode) .actionBar {
+  background-color: #243036;
+  border-color: #32434b;
+}
+
+:global(body.dark-mode) .shareTitle {
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .actionBtnOutline {
+  background-color: #1c252a;
+  border-color: #32434b;
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .actionBtnOutline:hover {
+  border-color: #36b5b5;
+  color: #36b5b5;
+  background-color: rgba(54, 181, 181, 0.15);
+}
+
+:global(body.dark-mode) .imageWrapper {
+  background-color: #243036;
+}
+
+:global(body.dark-mode) .summaryBox {
+  background-color: rgba(54, 181, 181, 0.12);
+  border-left-color: #36b5b5;
+}
+
+:global(body.dark-mode) .contentFormatted {
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .articleFooter {
+  border-top-color: #28343b;
+}
+
+:global(body.dark-mode) .loadingState {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .spinner {
+  border-color: #28343b;
+  border-top-color: #36b5b5;
 }

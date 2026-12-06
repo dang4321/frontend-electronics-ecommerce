@@ -10,6 +10,7 @@
   color: #218282;
   margin-bottom: 20px;
   text-align: center;
+  transition: color 0.3s ease;
 }
 
 .readinglist-empty {
@@ -17,6 +18,7 @@
   color: #6b7280;
   text-align: center;
   margin-top: 20px;
+  transition: color 0.3s ease;
 }
 
 .readinglist-grid {
@@ -32,7 +34,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid transparent;
 }
 
 .readinglist-item:hover {
@@ -45,6 +48,7 @@
   object-fit: cover;
   padding: 20px;
   border-bottom: 1px solid #e5e7eb;
+  transition: border-color 0.3s ease, filter 0.3s ease;
 }
 
 .readinglist-item-info {
@@ -81,6 +85,7 @@
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
+  transition: color 0.3s ease;
 }
 
 .readinglist-item-actions {
@@ -183,4 +188,48 @@
   .button-remove {
     width: 100%;
   }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .readinglist-title {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .readinglist-empty {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .readinglist-item {
+  background: #1c252a;
+  border-color: #28343b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+:global(body.dark-mode) .readinglist-item-img {
+  border-bottom-color: #28343b;
+  filter: brightness(0.88);
+}
+
+:global(body.dark-mode) .readinglist-item-title,
+:global(body.dark-mode) .readinglist-item-title a {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .readinglist-item-title a:hover {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .readinglist-item-summary {
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .button-remove {
+  background: #243036;
+  border-color: #ef4444;
+  color: #f87171;
+}
+
+:global(body.dark-mode) .button-remove:hover {
+  background: #dc2626;
+  color: #ffffff;
 }

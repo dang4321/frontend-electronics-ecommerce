@@ -1,59 +1,69 @@
-/* Main Layout */
+/* =========================================================
+1. MAIN LAYOUT & CONTAINER
+   ========================================================= */
 .contentWrapper {
   position: relative;
-  background-color: #f4f6f8; /* Subtle background */
+  background-color: #f4f6f8;
+  min-height: 100vh;
+  transition: background-color 0.3s ease;
 }
 
 .layoutContainer {
   display: flex;
   min-height: 100vh;
-  position: relative; /* Ensure container is a positioning context */
+  position: relative;
 }
 
-/* Sidebar Styles */
+/* =========================================================
+2. SIDEBAR STYLES
+   ========================================================= */
 .sidebarUser {
   background-color: #ffffff;
-  border-right: 1px solid #e9ecef;
+  border-right: 1px solid #edf2f7;
   width: 280px;
   flex-shrink: 0;
   padding: 2rem 1.5rem;
-  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   z-index: 100;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Subtle shadow */
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03);
 }
 
 .sidebarHeader {
-  padding: 1.5rem 0;
+  padding-bottom: 1.25rem;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid #edf2f7;
   text-align: center;
+  transition: border-color 0.3s ease;
 }
 
 .sidebarTitle {
-  color: #6c757d;
-  font-size: 0.9rem;
+  color: #718096;
+  font-size: 0.85rem;
   font-weight: 500;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  transition: color 0.3s ease;
 }
 
 .sidebarUsername {
-  color: #1a3c34; /* Rich teal */
+  color: #218282;
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   margin: 0;
+  word-break: break-word;
+  transition: color 0.3s ease;
 }
 
 /* Sidebar Navigation */
 .sidebarNav {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 
 .navSection {
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .navCollapseButton {
@@ -62,56 +72,117 @@
   width: 100%;
   text-align: left;
   padding: 0.75rem 1rem;
-  font-size: 1rem;
-  color: #343a40;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #2d3748;
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-radius: 8px;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .navCollapseButton:hover {
-  background-color: #e9f7f7;
-  color: #1a3c34;
+  background-color: #e6fffa;
+  color: #218282;
 }
 
 .navCollapseContent {
-  padding-left: 2rem;
+  padding-left: 1.25rem;
 }
 
 .navLink {
-  display: block;
-  padding: 0.75rem 1rem;
-  color: #495057;
-  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  color: #4a5568;
+  font-size: 0.92rem;
   text-decoration: none;
   border-radius: 8px;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .navLink:hover {
-  background-color: #e9f7f7;
-  color: #1a3c34;
-  transform: translateX(5px);
+  background-color: #e6fffa;
+  color: #218282;
+  transform: translateX(4px);
 }
 
 .navLink i {
-  color: #1a3c34;
-  width: 20px;
-  text-align: center;
+  color: #218282;
+  width: 22px;
+  font-size: 1rem;
+  transition: color 0.3s ease;
 }
 
-/* Main Content */
+/* =========================================================
+3. MAIN CONTENT CONTAINER
+   ========================================================= */
 .mainContent {
   flex-grow: 1;
-  padding: 3rem 2.5rem;
+  padding: 2.5rem;
   background-color: #ffffff;
   min-height: 100vh;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: background-color 0.3s ease;
 }
 
-/* Form Box */
+/* =========================================================
+4. MOBILE TOP BAR & OVERLAY
+   ========================================================= */
+.mobileTopBar {
+  display: none;
+  background-color: #ffffff;
+  padding: 12px 16px;
+  border-bottom: 1px solid #edf2f7;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.sidebarToggle {
+  background: #e6fffa;
+  color: #218282;
+  border: 1px solid #b2f5ea;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebarToggle:hover,
+.sidebarToggle:active {
+  background-color: #218282;
+  color: #ffffff;
+  border-color: #218282;
+  transform: translateY(-1px);
+}
+
+.sidebarOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 98;
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* =========================================================
+5. TRANG CON: FORM, PROFILE, AVATAR, MAP
+   ========================================================= */
 .formBox {
   max-width: 600px;
   margin: 0 auto;
@@ -119,14 +190,16 @@
   padding: 2rem;
   border-radius: 12px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
 }
 
 .formBox h5 {
   font-size: 1.5rem;
   font-weight: 600;
-  color: #1a3c34;
+  color: #218282;
   margin-bottom: 2rem;
   text-align: center;
+  transition: color 0.3s ease;
 }
 
 /* Avatar Section */
@@ -146,24 +219,26 @@
   height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid #e9f7f7;
+  border: 4px solid #e6fffa;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
 
 .avatarButton {
   margin-top: 1rem;
   padding: 0.5rem 1.5rem;
-  background-color: #1a3c34;
+  background-color: #218282;
   color: #ffffff;
   border: none;
   border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 500;
   transition: background-color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
 }
 
 .avatarButton:hover {
-  background-color: #15524a;
+  background-color: #1a6565;
   transform: translateY(-2px);
 }
 
@@ -179,7 +254,7 @@
   padding: 1rem;
   background-color: #f8f9fa;
   border-radius: 8px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .infoItem:hover {
@@ -192,12 +267,14 @@
   font-weight: 500;
   color: #6c757d;
   margin-bottom: 0.25rem;
+  transition: color 0.3s ease;
 }
 
 .infoValue {
   font-size: 1rem;
   color: #343a40;
   margin: 0;
+  transition: color 0.3s ease;
 }
 
 /* Map Section */
@@ -208,9 +285,10 @@
 .mapTitle {
   font-size: 1.2rem;
   font-weight: 500;
-  color: #1a3c34;
+  color: #218282;
   margin-bottom: 1rem;
   text-align: center;
+  transition: color 0.3s ease;
 }
 
 .mapContainer {
@@ -219,74 +297,87 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
 
-/* Mobile Styles */
-@media (max-width: 767px) {
-  .layoutContainer {
-    flex-direction: column;
-    position: relative;
+/* State Components */
+.loading {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #218282;
+  padding: 2rem;
+  transition: color 0.3s ease;
+}
+
+.error {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #dc3545;
+  padding: 2rem;
+  background-color: #f8d7da;
+  border-radius: 8px;
+  margin: 2rem auto;
+  max-width: 600px;
+  transition: all 0.3s ease;
+}
+
+.birthdayMessage {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #d63384;
+  background-color: #fff3cd;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  animation: pulse 2s infinite;
+  transition: all 0.3s ease;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* =========================================================
+6. RESPONSIVE DESIGN
+   ========================================================= */
+@media (max-width: 767.98px) {
+  .mobileTopBar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
   }
 
   .sidebarUser {
-    width: 280px;
+    width: 270px;
     transform: translateX(-100%);
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     height: 100vh;
     overflow-y: auto;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    z-index: 100;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 99;
   }
 
   .sidebarUser.show {
-    transform: translateX(0); /* Only transform, no position change */
-  }
-
-  .mainContent.hiddenMobile {
-    opacity: 0;
-    transform: translateX(20px); /* Smooth slide effect */
-    pointer-events: none;
+    transform: translateX(0);
   }
 
   .mainContent {
-    padding: 2rem 1.5rem;
-    margin-top: 60px; /* Space for toggle button */
-  }
-
-  .sidebarToggle {
-    background-color: #1a3c34;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 110;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s ease;
-  }
-
-  .sidebarToggle:hover {
-    transform: scale(1.1);
+    padding: 1.5rem 1rem;
+    min-height: calc(100vh - 60px);
   }
 
   .mapContainer {
-    height: 250px; /* Slightly smaller on mobile */
+    height: 250px;
   }
 }
 
 @media (min-width: 768px) {
-  .sidebarToggle {
-    display: none;
-  }
-
   .sidebarUser {
     transform: translateX(0) !important;
     position: relative;
@@ -297,49 +388,131 @@
   }
 }
 
-/* Loading State */
-.loading {
-  text-align: center;
-  font-size: 1.2rem;
-  color: #1a3c34;
-  padding: 2rem;
+/* =========================================================
+7. DARK MODE STYLES
+   ========================================================= */
+:global(body.dark-mode) .contentWrapper,
+:global(body.dark-mode) .mainContent {
+  background-color: #12181b;
 }
 
-/* Error State */
-.error {
-  text-align: center;
-  font-size: 1.2rem;
-  color: #dc3545; /* Red for errors */
-  padding: 2rem;
-  background-color: #f8d7da;
-  border-radius: 8px;
-  margin: 2rem auto;
-  max-width: 600px;
+:global(body.dark-mode) .sidebarUser {
+  background-color: #1c252a;
+  border-right-color: #28343b;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.35);
 }
 
-/* Birthday Message */
-.birthdayMessage {
-  text-align: center;
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #d63384; /* Pinkish tone for celebration */
-  background-color: #fff3cd; /* Light yellow background */
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  animation: pulse 2s infinite;
+:global(body.dark-mode) .sidebarHeader {
+  border-bottom-color: #28343b;
 }
 
-/* Pulse animation for birthday message */
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05-tour);
-  }
-  100% {
-    transform: scale(1);
-  }
+:global(body.dark-mode) .sidebarTitle {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .sidebarUsername,
+:global(body.dark-mode) .formBox h5,
+:global(body.dark-mode) .mapTitle,
+:global(body.dark-mode) .loading {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .navCollapseButton {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .navCollapseButton:hover {
+  background-color: rgba(54, 181, 181, 0.15);
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .navLink {
+  color: #cbd5e1;
+}
+
+:global(body.dark-mode) .navLink:hover {
+  background-color: rgba(54, 181, 181, 0.15);
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .navLink i {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .mobileTopBar {
+  background-color: #1c252a;
+  border-bottom-color: #28343b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+:global(body.dark-mode) .sidebarToggle {
+  background-color: #243036;
+  color: #36b5b5;
+  border-color: #32434b;
+}
+
+:global(body.dark-mode) .sidebarToggle:hover,
+:global(body.dark-mode) .sidebarToggle:active {
+  background-color: #218282;
+  color: #ffffff;
+  border-color: #218282;
+}
+
+:global(body.dark-mode) .sidebarOverlay {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+:global(body.dark-mode) .formBox {
+  background-color: #1c252a;
+  border: 1px solid #28343b;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+:global(body.dark-mode) .avatarImage {
+  border-color: #28343b;
+  filter: brightness(0.88);
+}
+
+:global(body.dark-mode) .avatarButton {
+  background-color: #218282;
+  color: #ffffff;
+}
+
+:global(body.dark-mode) .avatarButton:hover {
+  background-color: #1a6b6b;
+}
+
+:global(body.dark-mode) .infoItem {
+  background-color: #243036;
+  border: 1px solid #32434b;
+}
+
+:global(body.dark-mode) .infoItem:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+:global(body.dark-mode) .infoLabel {
+  color: #94a3b8;
+}
+
+:global(body.dark-mode) .infoValue {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .mapContainer {
+  border: 1px solid #32434b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+:global(body.dark-mode) .error {
+  color: #f87171;
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+:global(body.dark-mode) .birthdayMessage {
+  color: #f472b6;
+  background-color: rgba(214, 51, 132, 0.15);
+  border: 1px solid rgba(214, 51, 132, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }

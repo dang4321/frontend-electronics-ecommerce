@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import CryptoJS from 'crypto-js';
-import { logout } from './userService';
+import { logout } from '../services/userService';
 
 const Context = createContext();
 const SECRET_KEY = process.env.REACT_APP_STORAGE_SECRET;

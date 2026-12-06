@@ -16,7 +16,6 @@
   position: relative;
 }
 
-/* Thêm class mới cho thẻ Link */
 .slider-link {
   display: block;
   width: 100%;
@@ -29,6 +28,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: filter 0.3s ease, opacity 0.3s ease;
 }
 
 .slider-btn {
@@ -43,7 +43,7 @@
   z-index: 10;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity 0.3s ease, visibility 0.3s ease, background-color 0.3s ease, color 0.3s ease;
 }
 
 .slider-main:hover .slider-btn {
@@ -75,5 +75,31 @@
   width: 100%;
   height: auto;
   display: block;
-  transition: transform 0.3s ease; /* Tùy chọn: Thêm hiệu ứng nhẹ nếu muốn hover */
+  border-radius: 8px;
+  transition: transform 0.3s ease, filter 0.3s ease, opacity 0.3s ease;
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .slider-item img {
+  filter: brightness(0.85);
+  opacity: 0.9;
+}
+
+:global(body.dark-mode) .slider-small-banner img {
+  filter: brightness(0.85);
+  opacity: 0.9;
+}
+
+:global(body.dark-mode) .slider-small-banner img:hover {
+  filter: brightness(0.95);
+}
+
+:global(body.dark-mode) .slider-btn {
+  background-color: rgba(15, 23, 42, 0.75);
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .slider-btn:hover {
+  background-color: rgba(33, 130, 130, 0.9);
+  color: #ffffff;
 }

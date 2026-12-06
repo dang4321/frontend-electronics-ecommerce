@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import styles from '../css/detailuser/readinglist.module.css';
-import { Context } from '../login/context';
+import { Context } from '../../contexts/AuthContext';
 
 const ReadingList = () => {
   const [readingList, setReadingList] = useState([]);

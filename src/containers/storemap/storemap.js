@@ -10,7 +10,6 @@ import {
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import polyline from '@mapbox/polyline';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import styles from '../css/storemap/storemap.module.css';
@@ -64,7 +63,7 @@ const StoreMap = () => {
           toast.error('Đã xảy ra lỗi khi tải dữ liệu. Vui lòng thử lại sau.');
         }
       } catch (err) {
-        console.error('Lỗi kết nối danh sách cửa hàng (Dev Only):', err);
+        console.error('Lỗi kết nối danh sách cửa hàng:', err);
         toast.error('Hệ thống đang bảo trì hoặc mất kết nối. Vui lòng thử lại sau.');
       } finally {
         setIsLoading(false);
@@ -73,7 +72,7 @@ const StoreMap = () => {
     fetchStores();
   }, [BACKEND_URL]);
 
-  // Tự động sắp xếp cửa hàng từ gần đến xa
+  // Sắp xếp cửa hàng từ gần đến xa khi có vị trí người dùng
   const sortedStores = useMemo(() => {
     if (!userLocation) return stores;
     
@@ -100,12 +99,12 @@ const StoreMap = () => {
         const parsedLon = parseFloat(lon);
         setUserLocation([parsedLat, parsedLon]);
         setFocusedLocation([parsedLat, parsedLon]);
-        
+        toast.success('Đã định vị thành công địa chỉ của bạn!');
       } else {
         toast.error('Không tìm thấy vị trí này trên bản đồ. Vui lòng nhập rõ hơn.');
       }
     } catch (err) {
-      console.error('Lỗi Geocode Nominatim (Dev Only):', err);
+      console.error('Lỗi Geocode Nominatim:', err);
       toast.error('Dịch vụ tìm kiếm địa chỉ đang bận. Vui lòng thử lại sau.');
     }
   };
@@ -117,16 +116,17 @@ const StoreMap = () => {
     }
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
+      (position) => {
         const { latitude, longitude } = position.coords;
         setUserLocation([latitude, longitude]);
         setInputLocation('Vị trí hiện tại của bạn');
         setFocusedLocation([latitude, longitude]);
         setIsLocating(false);
+        toast.success('Đã xác định vị trí hiện tại của bạn.');
       },
       (error) => {
         setIsLocating(false);
-        console.error('Lỗi GPS (Dev Only):', error);
+        console.error('Lỗi GPS:', error);
         toast.error('Không thể lấy được vị trí. Vui lòng cấp quyền GPS cho trình duyệt.');
       }
     );
@@ -161,15 +161,13 @@ const StoreMap = () => {
         const distanceKm = (summary.distance / 1000).toFixed(1); 
         const durationMin = Math.round(summary.duration / 60); 
         setRouteInfo({ distance: distanceKm, duration: durationMin });
-
       } else {
         toast.warning('Không thể tìm thấy tuyến đường khả dụng giữa hai điểm này.');
         setRouteInfo(null);
       }
     } catch (err) {
-      console.error('Lỗi OpenRouteService (Dev Only):', err);
+      console.error('Lỗi OpenRouteService:', err);
       setRouteInfo(null);
-      
       const serverMessage = err.response?.data?.error?.message || '';
       
       if (serverMessage.includes('Could not find routable point')) {
@@ -197,7 +195,6 @@ const StoreMap = () => {
     
     useEffect(() => {
       if (!map) return;
-
       map.stop(); 
 
       if (routeCoordinates.length > 0) {
@@ -217,87 +214,101 @@ const StoreMap = () => {
     <div className={styles.container}>
       <ToastContainer position="top-right" autoClose={3000} />
 
+      {/* Sidebar danh sách cửa hàng */}
       <div className={styles.sidebar}>
-        <h2 className={styles.title}>
-          <i className="fas fa-store me-2"></i> Danh sách cửa hàng
-        </h2>
+        {/* Header danh sách cửa hàng phủ màu xanh chủ đạo */}
+        <div className={styles.sidebarHeader}>
+          <h2 className={styles.title}>
+            <i className="fas fa-store-alt me-2"></i> Hệ Thống Cửa Hàng
+          </h2>
+          <span className={styles.storeBadge}>{stores.length} chi nhánh</span>
+        </div>
         
+        {/* Thanh tìm kiếm vị trí */}
         <div className={styles.inputGroup}>
           <input
             type="text"
-            className="form-control"
+            className={styles.searchInput}
             value={inputLocation}
             onChange={(e) => setInputLocation(e.target.value)}
-            placeholder="Nhập vị trí..."
+            placeholder="Nhập địa chỉ của bạn để chỉ đường..."
             onKeyDown={(e) => e.key === 'Enter' && geocodeLocation()}
           />
-          <button className={styles.btnGps} onClick={getCurrentLocation} title="Vị trí tự động">
-            {isLocating ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-location-arrow"></i>}
+          <button className={styles.btnGps} onClick={getCurrentLocation} title="Định vị GPS tự động">
+            {isLocating ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-crosshairs"></i>}
           </button>
-          <button onClick={geocodeLocation} title="Tìm kiếm">
+          <button className={styles.btnSearch} onClick={geocodeLocation} title="Tìm kiếm vị trí">
             <i className="fas fa-search"></i> 
           </button>
         </div>
 
+        {/* Danh sách cửa hàng */}
         {isLoading ? (
           <div className={styles['loading-container']}>
             <div className={styles.spinner}></div>
-            <span>Đang tải dữ liệu...</span>
+            <span>Đang tải danh sách cửa hàng...</span>
           </div>
         ) : (
-          <>
-            <div className={styles.storeListDesktop}>
-              <ul className={styles.storeList}>
-                {sortedStores.length > 0 ? (
-                  sortedStores.map((store) => (
+          <div className={styles.storeListWrapper}>
+            <ul className={styles.storeList}>
+              {sortedStores.length > 0 ? (
+                sortedStores.map((store) => {
+                  const isActive = activeStoreId === store.store_id;
+                  return (
                     <li
                       key={store.store_id}
-                      className={`${styles.storeItem} ${activeStoreId === store.store_id ? styles.activeStore : ''}`}
+                      className={`${styles.storeItem} ${isActive ? styles.activeStore : ''}`}
                       onClick={() => handleStoreClick(store)}
                     >
-                      <div>
-                        <strong>{store.name}</strong>
-                        <br />
-                        <i className="fas fa-map-marker-alt me-1"></i> {store.address}
-                        <br />
-                        <i className="fas fa-clock me-1"></i> {store.open_hours} - {store.close_hour}
-                        
-                        {/* Hiện khoảng cách chim bay nếu đã nhập vị trí */}
+                      <div className={styles.storeHeaderRow}>
+                        <strong className={styles.storeName}>{store.name}</strong>
                         {userLocation && store.distanceToUser !== undefined && (
-                          <div style={{ marginTop: '5px', color: '#666', fontSize: '0.85rem' }}>
-                            <i className="fas fa-ruler-horizontal me-1"></i> Cách bạn ~{store.distanceToUser} km
-                          </div>
-                        )}
-
-                        {/* Hiện thông tin tuyến đường cụ thể khi được chọn */}
-                        {activeStoreId === store.store_id && routeInfo && (
-                          <div className={styles.routeDetails}>
-                            <i className="fas fa-car side-icon"></i> 
-                            Quãng đường xe: {routeInfo.distance} km (~{routeInfo.duration} phút)
-                          </div>
+                          <span className={styles.distanceBadge}>
+                            <i className="fas fa-location-arrow me-1"></i>~{store.distanceToUser} km
+                          </span>
                         )}
                       </div>
+
+                      <div className={styles.storeInfoRow}>
+                        <i className="fas fa-map-marker-alt"></i>
+                        <span>{store.address}</span>
+                      </div>
+
+                      <div className={styles.storeInfoRow}>
+                        <i className="fas fa-clock"></i>
+                        <span>{store.open_hours} - {store.close_hour}</span>
+                      </div>
+
+                      {/* Thông tin tuyến đường khi được chọn */}
+                      {isActive && routeInfo && (
+                        <div className={styles.routeDetails}>
+                          <i className="fas fa-car-side"></i> 
+                          <div>
+                            Quãng đường xe chạy: <strong>{routeInfo.distance} km</strong> 
+                            <span className={styles.routeTime}> (~{routeInfo.duration} phút)</span>
+                          </div>
+                        </div>
+                      )}
                     </li>
-                  ))
-                ) : (
-                  <p className="text-muted mt-3 text-center">Không có dữ liệu cửa hàng.</p>
-                )}
-              </ul>
-            </div>
-            
-            <div className={styles.storeListMobile}>
-              {/* Giữ nguyên phần Mobile của bạn */}
-            </div>
-          </>
+                  );
+                })
+              ) : (
+                <div className={styles.emptyState}>
+                  <i className="fas fa-store-slash fs-2 mb-2"></i>
+                  <p>Không tìm thấy dữ liệu cửa hàng.</p>
+                </div>
+              )}
+            </ul>
+          </div>
         )}
       </div>
 
+      {/* Bản đồ Leaflet Google Maps */}
       <MapContainer
         center={[10.0478, 105.769]}
         zoom={13}
         className={styles.map}
       >
-        {/* ĐÃ CẬP NHẬT TILELAYER SANG GOOGLE MAPS ĐỂ LẤY HÌNH ẢNH MỚI NHẤT */}
         <TileLayer
           url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
           attribution='© <a href="https://maps.google.com/">Google Maps</a>'
@@ -306,22 +317,26 @@ const StoreMap = () => {
         
         {stores.map((store) => (
           <Marker key={store.store_id} position={[store.latitude, store.longitude]}>
-            <Popup>
-              <b>{store.name}</b>
-              <br />{store.address}
-              <br />Giờ mở: {store.open_hours} - {store.close_hour}
+            <Popup className={styles.customPopup}>
+              <div className={styles.popupContent}>
+                <h4 className={styles.popupTitle}>{store.name}</h4>
+                <p><i className="fas fa-map-marker-alt text-primary me-1"></i> {store.address}</p>
+                <p><i className="fas fa-clock text-success me-1"></i> Giờ mở cửa: {store.open_hours} - {store.close_hour}</p>
+              </div>
             </Popup>
           </Marker>
         ))}
         
         {userLocation && (
           <Marker position={userLocation}>
-            <Popup>Vị trí của bạn</Popup>
+            <Popup>
+              <b>Vị trí của bạn</b>
+            </Popup>
           </Marker>
         )}
         
         {routeCoordinates.length > 0 && (
-          <Polyline positions={routeCoordinates} color="#218282" weight={5} opacity={0.8} />
+          <Polyline positions={routeCoordinates} color="#218282" weight={6} opacity={0.85} />
         )}
       </MapContainer>
     </div>

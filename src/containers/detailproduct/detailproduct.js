@@ -6,7 +6,7 @@ import DOMPurify from 'dompurify';
 import RecommendProduct from '../recommendProduct/recommendproduct';
 import ProductReviews from '../ProductReviews/ProductReviews';
 import PopularProductDisplay from '../recommendProduct/popularProduct';
-import { Context } from '../login/context';
+import { Context } from '../../contexts/AuthContext';
 
 const DetailProduct = () => {
   const [showFullInfo, setShowFullInfo] = useState(false);
@@ -22,47 +22,47 @@ const DetailProduct = () => {
   const navigate = useNavigate();
   const { user } = useContext(Context);
 
-  const API_URL = process.env.REACT_APP_BACKEND_URL;
+  const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:3000';
 
   useEffect(() => {
-    // 1. Tự động cuộn lên đầu trang thật mượt mà khi đổi sản phẩm
+    // 1. Cuộn mượt lên đầu trang khi đổi sản phẩm
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // 2. Đặt lại state về null để kích hoạt màn hình Loading Spinner
+    // 2. Reset trạng thái về null để hiện Spinner Loading
     setDetailProduct(null);
     setAverageRating(0);
     setReviewCount(0);
-    setShowFullInfo(false); // Reset lại trạng thái thu gọn bài viết
+    setShowFullInfo(false);
     setShowFullSpecs(false);
 
-    // Fetch product details
+    // Tải chi tiết sản phẩm
     axios
       .get(`${API_URL}/api/v1/productdetail/${id}`)
       .then((response) => {
-        setDetailProduct(response.data.product);
+        if (response.data.errCode === 0) {
+          setDetailProduct(response.data.product);
+        }
       })
       .catch((error) => {
-        console.error('Error fetching product detail:', error);
+        console.error('Lỗi khi tải chi tiết sản phẩm:', error);
       });
 
-    // Fetch reviews to calculate average rating and count
+    // Tải đánh giá sản phẩm
     axios
       .get(`${API_URL}/api/v1/reviews/${id}`)
       .then((response) => {
         if (response.data.errCode === 0) {
-          const reviews = response.data.data;
+          const reviews = response.data.data || [];
           setReviewCount(reviews.length);
           const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
           const avgRating = reviews.length > 0 ? totalRating / reviews.length : 0;
           setAverageRating(avgRating.toFixed(1));
-        } else {
-          console.error('Error fetching reviews:', response.data.message);
         }
       })
       .catch((error) => {
-        console.error('Error fetching reviews:', error);
+        console.error('Lỗi khi tải danh sách đánh giá:', error);
       });
-  }, [id, API_URL]); // Chạy lại hiệu ứng này mỗi khi ID trên URL thay đổi
+  }, [id, API_URL]);
 
   const showTemporaryNotification = (message) => {
     setNotification({ show: true, message });
@@ -96,7 +96,12 @@ const DetailProduct = () => {
       selected: false,
     };
 
-    const existingCart = JSON.parse(localStorage.getItem('cart')) || [];
+    // Xác định chính xác Key giỏ hàng của User hoặc Guest
+    const cartKey = user?.auth && (user?.user_id || user?.username)
+      ? `cart_${user.user_id || user.username}`
+      : 'cart_guest';
+
+    const existingCart = JSON.parse(localStorage.getItem(cartKey)) || [];
     const existingItemIndex = existingCart.findIndex(
       (item) => item.product_id === cartItem.product_id
     );
@@ -107,8 +112,7 @@ const DetailProduct = () => {
       existingCart.push(cartItem);
     }
 
-    localStorage.setItem('cart', JSON.stringify(existingCart));
-
+    localStorage.setItem(cartKey, JSON.stringify(existingCart));
     showTemporaryNotification(`Đã thêm ${detailProduct.name} vào giỏ hàng thành công!`);
     setIsAddingToCart(false);
   };
@@ -122,8 +126,12 @@ const DetailProduct = () => {
       return;
     }
 
+    const currentCategory = detailProduct.category_id || detailProduct.Category?.name;
+
     const compareItem = {
       product_id: detailProduct.product_id,
+      category_id: detailProduct.category_id || null,
+      category_name: detailProduct.Category?.name || null,
       name: detailProduct.name,
       price: detailProduct.price,
       discount_price: detailProduct.discount_price,
@@ -133,7 +141,18 @@ const DetailProduct = () => {
 
     const existingCompare = JSON.parse(localStorage.getItem('compare')) || [];
 
-    const isAlreadyInCompare = existingCompare.some(
+    // Lọc lấy danh sách sản phẩm cùng loại
+    const sameCategoryCompare = existingCompare.filter((item) => {
+      const itemCategory = item.category_id || item.category_name;
+      if (!itemCategory || !currentCategory) return true;
+      return itemCategory === currentCategory;
+    });
+
+    const isDifferentCategory = existingCompare.length > 0 && sameCategoryCompare.length === 0;
+
+    let updatedCompare = sameCategoryCompare;
+
+    const isAlreadyInCompare = updatedCompare.some(
       (item) => item.product_id === compareItem.product_id
     );
 
@@ -143,18 +162,25 @@ const DetailProduct = () => {
       return;
     }
 
-    if (existingCompare.length >= 2) {
-      existingCompare.shift();
+    if (updatedCompare.length >= 2) {
+      updatedCompare.shift();
     }
 
-    existingCompare.push(compareItem);
-    localStorage.setItem('compare', JSON.stringify(existingCompare));
+    updatedCompare.push(compareItem);
+    localStorage.setItem('compare', JSON.stringify(updatedCompare));
 
-    showTemporaryNotification(`Đã thêm ${detailProduct.name} vào danh sách so sánh!`);
+    if (isDifferentCategory) {
+      showTemporaryNotification(
+        `Khác loại sản phẩm! Đã làm mới danh sách so sánh với ${detailProduct.name}`
+      );
+    } else {
+      showTemporaryNotification(`Đã thêm ${detailProduct.name} vào danh sách so sánh!`);
+    }
+
     setTimeout(() => {
       setIsAddingToCompare(false);
       navigate('/compare');
-    }, 3000);
+    }, 1500);
   };
 
   const handleAddToWishlist = () => {
@@ -171,7 +197,7 @@ const DetailProduct = () => {
       setIsAddingToWishlist(false);
       setTimeout(() => {
         navigate('/login');
-      }, 3000);
+      }, 2000);
       return;
     }
 
@@ -212,19 +238,28 @@ const DetailProduct = () => {
     );
   }
 
+  // Sanitized mô tả sản phẩm
   const sanitizedDescription = DOMPurify.sanitize(detailProduct?.description || '', {
-    ALLOWED_TAGS: ['p', 'strong', 'ul', 'li', 'br', 'img'],
-    ALLOWED_ATTR: ['src', 'alt'],
+    ALLOWED_TAGS: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'br', 'img', 'h1', 'h2', 'h3', 'h4', 'span'],
+    ALLOWED_ATTR: ['src', 'alt', 'style', 'class'],
     ADD_ATTR: ['loading'],
   });
+
+  // Lọc lấy danh sách các thông số kỹ thuật có dữ liệu hợp lệ
+  const technicalSpecsList = detailProduct?.technical_details
+    ? Object.entries(detailProduct.technical_details).filter(
+      ([_, value]) => value !== null && value !== undefined && String(value).trim() !== ''
+    )
+    : [];
+
+  const isSpecsCollapsible = technicalSpecsList.length >= 8;
 
   return (
     <div className={styles['container-contain']}>
       <div className="container mt-5">
-        <div className={`row g-2 ${styles['detailproduct-contain-one']}`}>
-          <div
-            className={`col-lg-6 col-md-6 col-12 d-flex justify-content-center ${styles['detailproduct-container-img']}`}
-          >
+        <div className={`row g-4 ${styles['detailproduct-contain-one']}`}>
+          {/* Cột hình ảnh sản phẩm */}
+          <div className={`col-lg-6 col-md-6 col-12 d-flex justify-content-center ${styles['detailproduct-container-img']}`}>
             <img
               className={styles['detailproduct-img-sup']}
               src={`${API_URL}/images/products/${detailProduct.product_img}`}
@@ -232,9 +267,19 @@ const DetailProduct = () => {
             />
           </div>
 
+          {/* Cột thông tin chi tiết */}
           <div className={`col-lg-6 col-md-6 col-12 ${styles['detailproduct-container-info']}`}>
             <div className={styles['info-header']}>
+              <div className={styles['brand-category-tags']}>
+                {detailProduct.Brand?.name && (
+                  <span className={styles['tag-brand']}>{detailProduct.Brand.name}</span>
+                )}
+                {detailProduct.Category?.name && (
+                  <span className={styles['tag-category']}>{detailProduct.Category.name}</span>
+                )}
+              </div>
               <h3 className={styles['detailproduct-title']}>{detailProduct.name}</h3>
+
               <div className={styles['product-rating']}>
                 {averageRating > 0 ? (
                   <>
@@ -243,11 +288,10 @@ const DetailProduct = () => {
                       {[...Array(5)].map((_, i) => (
                         <i
                           key={i}
-                          className={`fa-solid fa-star ${
-                            i < Math.round(averageRating)
+                          className={`fa-solid fa-star ${i < Math.round(averageRating)
                               ? styles['star-filled']
                               : styles['star-empty']
-                          }`}
+                            }`}
                         ></i>
                       ))}
                     </div>
@@ -288,13 +332,13 @@ const DetailProduct = () => {
               ) : (
                 <span className={styles['price']}>{detailProduct.price.toLocaleString()}₫</span>
               )}
-              {detailProduct.stock.quantity <= 0 && (
+              {detailProduct.stock && detailProduct.stock.quantity <= 0 && (
                 <span className={styles['out-of-stock']}>Hết hàng 😢</span>
               )}
             </div>
 
             <div className={styles['action-buttons']}>
-              {detailProduct.stock.quantity > 0 ? (
+              {detailProduct.stock && detailProduct.stock.quantity > 0 ? (
                 <>
                   <button
                     className={styles['button-buy-now']}
@@ -330,6 +374,7 @@ const DetailProduct = () => {
         </div>
       </div>
 
+      {/* Thông báo Toast */}
       {notification.show && (
         <div className={styles['notification']}>
           <div className={styles['notification-content']}>
@@ -339,62 +384,69 @@ const DetailProduct = () => {
         </div>
       )}
 
+      {/* Bài viết chi tiết & Thông số kỹ thuật */}
       <div className="container mt-5">
         <div className={`row g-2 ${styles['detailproduct-contain-two']}`}>
-          <div
-            className={`col-lg-6 col-md-6 col-12 ${styles['detailproduct-product-info']}`}
-          >
+          {/* Cột Bài viết chi tiết */}
+          <div className={`col-lg-6 col-md-6 col-12 ${styles['detailproduct-product-info']}`}>
             <div className={styles['detailproduct-book']}>
               <h2 className={styles['detailproduct-info-title']}>
                 <i className="fa-solid fa-book"></i> THÔNG TIN SẢN PHẨM
               </h2>
             </div>
             <div
-              className={`${styles['detailproduct-info']} ${
-                showFullInfo ? styles.expandedContent : styles.collapsedContent
-              }`}
-              dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
+              className={`${styles['detailproduct-info']} ${showFullInfo ? styles.expandedContent : styles.collapsedContent
+                }`}
+              dangerouslySetInnerHTML={{ __html: sanitizedDescription || '<p>Đang cập nhật bài viết...</p>' }}
             />
             <div className={styles['detailproduct-info-all']}>
               <button className={styles.readMoreBtn} onClick={toggleInfo}>
                 {showFullInfo ? 'THU GỌN' : 'XEM TOÀN BỘ BÀI VIẾT'}
-                <i
-                  className={`fa-solid fa-chevron-${showFullInfo ? 'up' : 'down'}`}
-                ></i>
+                <i className={`fa-solid fa-chevron-${showFullInfo ? 'up' : 'down'}`}></i>
               </button>
             </div>
           </div>
 
-          <div
-            className={`col-lg-6 col-md-6 col-12 ${styles['detailproduct-specifications']}`}
-          >
+          {/* Cột Thông số kỹ thuật */}
+          <div className={`col-lg-6 col-md-6 col-12 ${styles['detailproduct-specifications']}`}>
             <div className={styles['detailproduct-gear']}>
               <h2 className={styles['detailproduct-gear-title']}>
                 <i className="fa-solid fa-gear"></i> THÔNG SỐ KỸ THUẬT
               </h2>
             </div>
+
             <div
-              className={`${styles['detailproduct-specs']} ${
-                showFullSpecs ? styles.expandedContent : styles.collapsedContent
-              }`}
+              className={`${styles['detailproduct-specs']} ${isSpecsCollapsible
+                  ? showFullSpecs
+                    ? styles.expandedContent
+                    : styles.collapsedContent
+                  : ''
+                }`}
             >
-              {detailProduct.technical_details &&
-                Object.entries(detailProduct.technical_details)
-                  .slice(2)
-                  .map(([key, value], index) => (
-                    <div key={index}>
-                      <strong>{key}:</strong> <span>{value}</span>
+              {technicalSpecsList.length > 0 ? (
+                <div className={styles['specs-table']}>
+                  {technicalSpecsList.map(([key, value], index) => (
+                    <div key={index} className={styles['spec-row']}>
+                      <span className={styles['spec-key']}>{key}:</span>
+                      <span className={styles['spec-value']}>{value}</span>
                     </div>
                   ))}
+                </div>
+              ) : (
+                <div className={styles['no-specs']}>
+                  Chưa có thông số kỹ thuật chi tiết.
+                </div>
+              )}
             </div>
-            <div className={styles['detailproduct-specs-all']}>
-              <button className={styles.readMoreBtn} onClick={toggleSpecs}>
-                {showFullSpecs ? 'THU GỌN' : 'XEM CẤU HÌNH CHI TIẾT'}
-                <i
-                  className={`fa-solid fa-chevron-${showFullSpecs ? 'up' : 'down'}`}
-                ></i>
-              </button>
-            </div>
+
+            {isSpecsCollapsible && (
+              <div className={styles['detailproduct-specs-all']}>
+                <button className={styles.readMoreBtn} onClick={toggleSpecs}>
+                  {showFullSpecs ? 'THU GỌN' : 'XEM CẤU HÌNH CHI TIẾT'}
+                  <i className={`fa-solid fa-chevron-${showFullSpecs ? 'up' : 'down'}`}></i>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -22,33 +22,38 @@ const ProductList = () => {
   
   const [loading, setLoading] = useState(false); 
 
-  // STATE: Quản lý Đóng/Mở thẻ sản phẩm trên Mobile
-  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-  const [isBrandOpen, setIsBrandOpen] = useState(false);
+  // STATE: Quản lý Ô Nhảy Cóc Trang (Page Jump Input)
+  const [isJumping, setIsJumping] = useState(false);
+  const [jumpPageInput, setJumpPageInput] = useState('');
+
+  // STATE: Toggle Sidebar bộ lọc trên Mobile
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isCategoryOpen, setIsCategoryOpen] = useState(true);
+  const [isBrandOpen, setIsBrandOpen] = useState(true);
 
   const API_URL = process.env.REACT_APP_BACKEND_URL;
 
   const categoryId = searchParams.get('categoryId');
   const brandId = searchParams.get('brandId');
 
-  // HIỆU ỨNG CUỘN LÊN ĐẦU TRANG KHI ĐỔI TRANG
+  // Cuộn mượt lên đầu trang khi đổi trang
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
-  // HÀM HELPER: Xử lý URL cho Danh mục (Ấn 1 lần chọn, ấn lại bỏ chọn)
+  // HÀM HELPER: Xử lý URL cho Danh mục
   const buildCategoryUrl = (catId) => {
     const params = new URLSearchParams(searchParams);
     if (categoryId === String(catId)) {
-      params.delete('categoryId'); // Đã chọn rồi -> Ấn lại là Bỏ chọn
+      params.delete('categoryId');
     } else {
-      params.set('categoryId', catId); // Chưa chọn -> Chọn mới
+      params.set('categoryId', catId);
     }
-    params.set('page', 1); // Đổi bộ lọc thì quay về trang 1
+    params.set('page', 1);
     return `?${params.toString()}`;
   };
 
-  // HÀM HELPER: Xử lý URL cho Nhãn hàng (Ấn 1 lần chọn, ấn lại bỏ chọn)
+  // HÀM HELPER: Xử lý URL cho Nhãn hàng
   const buildBrandUrl = (brdId) => {
     const params = new URLSearchParams(searchParams);
     if (brandId === String(brdId)) {
@@ -131,20 +136,12 @@ const ProductList = () => {
 
   const handleMinPriceChange = (e) => {
     const value = e.target.value.replace(/[^0-9]/g, '');
-    if (value) {
-      setMinPrice(Number(value).toLocaleString('vi-VN'));
-    } else {
-      setMinPrice('');
-    }
+    setMinPrice(value ? Number(value).toLocaleString('vi-VN') : '');
   };
 
   const handleMaxPriceChange = (e) => {
     const value = e.target.value.replace(/[^0-9]/g, '');
-    if (value) {
-      setMaxPrice(Number(value).toLocaleString('vi-VN'));
-    } else {
-      setMaxPrice('');
-    }
+    setMaxPrice(value ? Number(value).toLocaleString('vi-VN') : '');
   };
 
   const handleSearchChange = (e) => {
@@ -154,6 +151,16 @@ const ProductList = () => {
     setCurrentPage(1);
   };
 
+  const handleClearAllFilters = () => {
+    setSearchParams({});
+    setMinPrice('');
+    setMaxPrice('');
+    setFilterMinPrice(0);
+    setFilterMaxPrice(0);
+    setCurrentPage(1);
+    setSortOption('default');
+  };
+
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
@@ -161,6 +168,32 @@ const ProductList = () => {
       params.set('page', page);
       setSearchParams(params);
     }
+  };
+
+  // HÀM XỬ LÝ NHẢY CÓC TRANG KHI NHẬP Ô BẤM ENTER HOẶC BLUR
+  const handleJumpPageSubmit = () => {
+    if (!jumpPageInput) {
+      setIsJumping(false);
+      return;
+    }
+
+    let targetPage = parseInt(jumpPageInput, 10);
+    if (isNaN(targetPage)) {
+      setIsJumping(false);
+      setJumpPageInput('');
+      return;
+    }
+
+    // Kiểm tra & xử lý nếu vượt số trang
+    if (targetPage < 1) {
+      targetPage = 1;
+    } else if (targetPage > totalPages) {
+      targetPage = totalPages;
+    }
+
+    handlePageChange(targetPage);
+    setIsJumping(false);
+    setJumpPageInput('');
   };
 
   const handleSortChange = (e) => setSortOption(e.target.value);
@@ -191,218 +224,322 @@ const ProductList = () => {
     return [...new Set(pages)];
   };
 
+  const hasActiveFilters = Boolean(
+    keyword || categoryId || brandId || filterMinPrice > 0 || filterMaxPrice > 0
+  );
+
+  const activeCategoryObj = category.find(c => String(c.category_id) === String(categoryId));
+  const activeBrandObj = brand.find(b => String(b.brand_id) === String(brandId));
+
   return (
-    <div className="container-fluid mt-3">
-      <div className="row">
-        {/* Sidebar */}
-        <div className={`col-md-3 px-4 ${styles.sidebar_product}`}>
-          <div className={`${styles.title} breadcrumb mb-3`}>
-            TRANG CHỦ / <span className="text-success">SẢN PHẨM</span>
-          </div>
+    <div className="container-fluid py-3 px-lg-4">
+      {/* Breadcrumb */}
+      <div className={`${styles.breadcrumbNav} mb-3`}>
+        <Link to="/" className={styles.breadcrumbLink}>TRANG CHỦ</Link>
+        <span className={styles.breadcrumbSeparator}>/</span>
+        <span className={styles.breadcrumbActive}>SẢN PHẨM</span>
+      </div>
 
-          <div className="mb-3">
-            <div className="input-group">
-              <input
-                type="text"
-                className="form-control"
-                value={keyword}
-                onChange={handleSearchChange}
-                placeholder="Tìm kiếm"
-              />
-              <span className="input-group-text" style={{ backgroundColor: '#218282' }}>
-                <i className="fas fa-search text-white"></i>
-              </span>
-            </div>
-          </div>
+      {/* Nút bật/tắt bộ lọc trên di động */}
+      <div className="d-md-none mb-3">
+        <button 
+          className={styles.mobileFilterToggleBtn}
+          onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+        >
+          <i className="fas fa-filter me-2"></i>
+          {isMobileSidebarOpen ? 'Ẩn bộ lọc sản phẩm' : 'Bộ lọc & Tìm kiếm'}
+        </button>
+      </div>
 
-          <div className="mb-4">
-            <label className="form-label">Giá</label>
-            <div className="row g-2">
-              <div className="col-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Giá tối thiểu (đ)"
-                  value={minPrice}
-                  onChange={handleMinPriceChange}
-                />
-              </div>
-              <div className="col-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Giá tối đa (đ)"
-                  value={maxPrice}
-                  onChange={handleMaxPriceChange}
-                />
-              </div>
-            </div>
-            <button
-              className="btn btn-primary mt-2 w-100"
-              style={{ backgroundColor: '#218282', borderColor: '#218282' }}
-              onClick={handleApplyPrice}
-            >
-              Áp dụng
-            </button>
-            {rangeMaxPrice > 0 && (
-              <div className="mt-2 text-muted">
-                Giá tối đa: {Number(rangeMaxPrice).toLocaleString('vi-VN')} đ
-              </div>
-            )}
-          </div>
-
-          {/* Danh mục sản phẩm */}
-          <div className={styles['filter-title']} style={{ color: '#218282' }}>
-            DANH MỤC SẢN PHẨM
-          </div>
-          <div className={styles['product-tags']}>
-            <div 
-              className={styles['dropdown-toggle']}
-              onClick={() => setIsCategoryOpen(!isCategoryOpen)}
-            >
-              <span>THẺ SẢN PHẨM</span>
-              <i className={`fas fa-chevron-${isCategoryOpen ? 'up' : 'down'}`}></i>
-            </div>
-            <div className={`${styles['tags-container']} ${isCategoryOpen ? styles['mobile-open'] : ''}`}>
-              {category.length > 0 ? (
-                (showAllCategories ? category : category.slice(0, 10)).map((cat, index) => (
-                  <Link
-                    key={`${cat.category_id}-${index}`}
-                    to={buildCategoryUrl(cat.category_id)}
-                    className={`${styles['tag']} ${
-                      categoryId === String(cat.category_id) ? styles['tag-active'] : ''
-                    }`}
-                  >
-                    {cat.name}
-                  </Link>
-                ))
-              ) : (
-                <span className={styles['tag']}>Không có danh mục</span>
-              )}
-              {category.length > 10 && (
-                <button
-                  className={styles['toggle-btn']}
-                  onClick={() => setShowAllCategories(!showAllCategories)}
-                >
-                  {showAllCategories ? 'Thu gọn' : 'Xem thêm'}
+      <div className="row g-4">
+        {/* Sidebar Bộ lọc (Đã tối ưu layout cho col-md-4 col-lg-3 trên iPad Mini) */}
+        <div className={`col-md-4 col-lg-3 ${styles.sidebar_product} ${isMobileSidebarOpen ? styles.mobileSidebarOpen : ''}`}>
+          <div className={styles.filterCardContainer}>
+            
+            {/* Header Sidebar */}
+            <div className={styles.sidebarHeader}>
+              <h5 className={styles.sidebarTitle}>
+                <i className="fas fa-sliders-h me-2"></i>Bộ lọc tìm kiếm
+              </h5>
+              {hasActiveFilters && (
+                <button className={styles.resetFilterBtn} onClick={handleClearAllFilters}>
+                  Xóa lọc
                 </button>
               )}
             </div>
-          </div>
 
-          {/* Nhãn hàng sản phẩm */}
-          <div className={styles['filter-title']} style={{ marginTop: '20px', color: '#218282' }}>
-            NHÃN HÀNG SẢN PHẨM
-          </div>
-          <div className={styles['product-tags']}>
-            <div 
-              className={styles['dropdown-toggle']}
-              onClick={() => setIsBrandOpen(!isBrandOpen)}
-            >
-              <span>THẺ SẢN PHẨM</span>
-              <i className={`fas fa-chevron-${isBrandOpen ? 'up' : 'down'}`}></i>
-            </div>
-            <div className={`${styles['tags-container']} ${isBrandOpen ? styles['mobile-open'] : ''}`}>
-              {brand.length > 0 ? (
-                (showAllBrands ? brand : brand.slice(0, 10)).map((brd, index) => (
-                  <Link
-                    key={`${brd.brand_id}-${index}`}
-                    to={buildBrandUrl(brd.brand_id)}
-                    className={`${styles['tag']} ${
-                      brandId === String(brd.brand_id) ? styles['tag-active'] : ''
-                    }`}
-                  >
-                    {brd.name}
-                  </Link>
-                ))
-              ) : (
-                <span className={styles['tag']}>Không có nhãn hàng</span>
-              )}
-              {brand.length > 10 && (
-                <button
-                  className={styles['toggle-btn']}
-                  onClick={() => setShowAllBrands(!showAllBrands)}
-                >
-                  {showAllBrands ? 'Thu gọn' : 'Xem thêm'}
+            {/* Ô tìm kiếm */}
+            <div className="mb-4">
+              <label className={styles.filterLabel}>Từ khóa</label>
+              <div className={styles.searchBoxWrapper}>
+                <input
+                  type="text"
+                  className={styles.searchInput}
+                  value={keyword}
+                  onChange={handleSearchChange}
+                  placeholder="Nhập tên sản phẩm..."
+                />
+                <button className={styles.searchBtn} aria-label="Tìm kiếm">
+                  <i className="fas fa-search"></i>
                 </button>
+              </div>
+            </div>
+
+            {/* Khung lọc theo giá */}
+            <div className="mb-4">
+              <label className={styles.filterLabel}>Khoảng giá (đ)</label>
+              <div className="row g-2 mb-2">
+                <div className="col-6">
+                  <input
+                    type="text"
+                    className={styles.priceInput}
+                    placeholder="Từ"
+                    value={minPrice}
+                    onChange={handleMinPriceChange}
+                  />
+                </div>
+                <div className="col-6">
+                  <input
+                    type="text"
+                    className={styles.priceInput}
+                    placeholder="Đến"
+                    value={maxPrice}
+                    onChange={handleMaxPriceChange}
+                  />
+                </div>
+              </div>
+              <button className={styles.applyPriceBtn} onClick={handleApplyPrice}>
+                Áp dụng giá
+              </button>
+              {rangeMaxPrice > 0 && (
+                <div className={styles.maxPriceHint}>
+                  <i className="fas fa-info-circle me-1"></i>
+                  Cao nhất: {Number(rangeMaxPrice).toLocaleString('vi-VN')}đ
+                </div>
               )}
             </div>
+
+            {/* Danh mục sản phẩm */}
+            <div className={styles.filterSection}>
+              <div 
+                className={styles.sectionHeader}
+                onClick={() => setIsCategoryOpen(!isCategoryOpen)}
+              >
+                <span>DANH MỤC</span>
+                <i className={`fas fa-chevron-${isCategoryOpen ? 'up' : 'down'}`}></i>
+              </div>
+
+              {isCategoryOpen && (
+                <div className={styles.tagsContainer}>
+                  {category.length > 0 ? (
+                    (showAllCategories ? category : category.slice(0, 8)).map((cat, index) => {
+                      const isActive = categoryId === String(cat.category_id);
+                      return (
+                        <Link
+                          key={`${cat.category_id}-${index}`}
+                          to={buildCategoryUrl(cat.category_id)}
+                          className={`${styles.tag} ${isActive ? styles.tagActive : ''}`}
+                        >
+                          {isActive && <i className="fas fa-check me-1"></i>}
+                          {cat.name}
+                        </Link>
+                      );
+                    })
+                  ) : (
+                    <span className={styles.emptyTagText}>Không có danh mục</span>
+                  )}
+
+                  {category.length > 8 && (
+                    <button
+                      className={styles.toggleMoreBtn}
+                      onClick={() => setShowAllCategories(!showAllCategories)}
+                    >
+                      {showAllCategories ? 'Thu gọn ▲' : `Xem thêm (${category.length - 8}) ▼`}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Nhãn hàng sản phẩm */}
+            <div className={styles.filterSection}>
+              <div 
+                className={styles.sectionHeader}
+                onClick={() => setIsBrandOpen(!isBrandOpen)}
+              >
+                <span>THƯƠNG HIỆU</span>
+                <i className={`fas fa-chevron-${isBrandOpen ? 'up' : 'down'}`}></i>
+              </div>
+
+              {isBrandOpen && (
+                <div className={styles.tagsContainer}>
+                  {brand.length > 0 ? (
+                    (showAllBrands ? brand : brand.slice(0, 8)).map((brd, index) => {
+                      const isActive = brandId === String(brd.brand_id);
+                      return (
+                        <Link
+                          key={`${brd.brand_id}-${index}`}
+                          to={buildBrandUrl(brd.brand_id)}
+                          className={`${styles.tag} ${isActive ? styles.tagActive : ''}`}
+                        >
+                          {isActive && <i className="fas fa-check me-1"></i>}
+                          {brd.name}
+                        </Link>
+                      );
+                    })
+                  ) : (
+                    <span className={styles.emptyTagText}>Không có nhãn hàng</span>
+                  )}
+
+                  {brand.length > 8 && (
+                    <button
+                      className={styles.toggleMoreBtn}
+                      onClick={() => setShowAllBrands(!showAllBrands)}
+                    >
+                      {showAllBrands ? 'Thu gọn ▲' : `Xem thêm (${brand.length - 8}) ▼`}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
           </div>
         </div>
 
-        {/* Danh sách sản phẩm */}
-        <div className="col-md-9 d-flex flex-column" style={{ minHeight: '80vh' }}>
+        {/* Cột hiển thị Danh sách sản phẩm (col-md-8 col-lg-9) */}
+        <div className="col-md-8 col-lg-9 d-flex flex-column" style={{ minHeight: '80vh' }}>
           
-          <div className="d-flex justify-content-end mb-3">
-            <select
-              className={`${styles['form-select']} ${styles['dropdown-sort']}`}
-              style={{ width: '200px', color: '#218282' }}
-              value={sortOption}
-              onChange={handleSortChange}
-            >
-              <option value="default">Thứ tự mặc định</option>
-              <option value="price_asc">Giá: Thấp đến cao</option>
-              <option value="price_desc">Giá: Cao đến thấp</option>
-            </select>
+          {/* Top Bar: Số lượng sản phẩm & Sắp xếp */}
+          <div className={styles.topControlBar}>
+            <div className={styles.resultCounter}>
+              {loading ? (
+                <span>Đang tìm kiếm...</span>
+              ) : (
+                <span>Tìm thấy <strong>{products.length}</strong> sản phẩm</span>
+              )}
+            </div>
+
+            <div className={styles.sortWrapper}>
+              <span className={styles.sortLabel}>Sắp xếp:</span>
+              <select
+                className={styles.dropdownSort}
+                value={sortOption}
+                onChange={handleSortChange}
+              >
+                <option value="default">Mặc định (Mới nhất)</option>
+                <option value="price_asc">Giá: Thấp đến cao</option>
+                <option value="price_desc">Giá: Cao đến thấp</option>
+              </select>
+            </div>
           </div>
 
+          {/* Active Filter Chips */}
+          {hasActiveFilters && (
+            <div className={styles.activeFiltersBar}>
+              <span className={styles.activeFilterTitle}>Đã chọn:</span>
+              {keyword && (
+                <span className={styles.filterChip}>
+                  Từ khóa: "{keyword}"
+                </span>
+              )}
+              {activeCategoryObj && (
+                <Link to={buildCategoryUrl(activeCategoryObj.category_id)} className={styles.filterChip}>
+                  Danh mục: {activeCategoryObj.name} <i className="fas fa-times ms-1"></i>
+                </Link>
+              )}
+              {activeBrandObj && (
+                <Link to={buildBrandUrl(activeBrandObj.brand_id)} className={styles.filterChip}>
+                  Hãng: {activeBrandObj.name} <i className="fas fa-times ms-1"></i>
+                </Link>
+              )}
+              {(filterMinPrice > 0 || filterMaxPrice > 0) && (
+                <span className={styles.filterChip}>
+                  Giá: {filterMinPrice ? `${filterMinPrice.toLocaleString('vi-VN')}đ` : '0đ'} - {filterMaxPrice ? `${filterMaxPrice.toLocaleString('vi-VN')}đ` : 'Tối đa'}
+                </span>
+              )}
+              <button className={styles.clearChipBtn} onClick={handleClearAllFilters}>
+                Bỏ tất cả
+              </button>
+            </div>
+          )}
+
+          {/* Grid hiển thị sản phẩm */}
           <div className="flex-grow-1">
             {loading ? (
               <div className={styles['loading-container']}>
                 <div className={styles.spinner}></div>
-                <span>Đang tải...</span>
+                <span>Đang tải danh sách sản phẩm...</span>
               </div>
             ) : (
               <div className="row g-3 mb-4">
                 {Array.isArray(products) && products.length > 0 ? (
-                  products.map((product, index) => (
-                    <div className="col-6 col-md-3" key={`${product.product_id}-${index}`}>
-                      <Link to={`/detailproduct/${product.product_id}`} className={`${styles['product-link']}`}>
-                        
-                        {/* BỌC LẠI KHUNG CARD ĐỂ CHỐNG TRÀN CHỮ */}
-                        <div className={styles['product-card']}>
-                          <div className={styles['product-img-wrapper']}>
-                            <img
-                              src={`${API_URL}/images/products/${product.product_img}`}
-                              className={styles['product-image']}
-                              alt={product.name}
-                            />
-                          </div>
-                          
-                          <div className={styles['product-info']}>
-                            <p className={styles['product-category']}>{product.Category?.name}</p>
-                            <p className={styles['product-name']}>{product.name}</p>
-                          </div>
+                  products.map((product, index) => {
+                    const hasDiscount = product.discount_price > 0 && product.price > product.discount_price;
+                    const discountPercent = hasDiscount 
+                      ? Math.round(((product.price - product.discount_price) / product.price) * 100) 
+                      : 0;
 
-                          <div className={styles['product-price-wrapper']}>
-                            {product.discount_price > 0 ? (
-                              <>
-                                <div className={styles['old-price']}>
-                                  {Number(product.price).toLocaleString('vi-VN')}₫
-                                </div>
-                                <div className={styles['new-price']}>
-                                  {Number(product.discount_price).toLocaleString('vi-VN')}₫
-                                </div>
-                              </>
-                            ) : (
-                              <div className={styles['new-price']}>
-                                {Number(product.price).toLocaleString('vi-VN')}₫
+                    return (
+                      <div className="col-6 col-md-6 col-lg-3" key={`${product.product_id}-${index}`}>
+                        <Link to={`/detailproduct/${product.product_id}`} className={styles['product-link']}>
+                          <div className={styles['product-card']}>
+                            
+                            {hasDiscount && (
+                              <div className={styles.discountBadge}>
+                                -{discountPercent}%
                               </div>
                             )}
-                          </div>
-                        </div>
 
-                      </Link>
-                    </div>
-                  ))
+                            <div className={styles['product-img-wrapper']}>
+                              <img
+                                src={`${API_URL}/images/products/${product.product_img}`}
+                                className={styles['product-image']}
+                                alt={product.name}
+                                loading="lazy"
+                              />
+                            </div>
+                            
+                            <div className={styles['product-info']}>
+                              <p className={styles['product-category']}>{product.Category?.name || 'Điện tử'}</p>
+                              <h6 className={styles['product-name']} title={product.name}>{product.name}</h6>
+                            </div>
+
+                            <div className={styles['product-price-wrapper']}>
+                              {hasDiscount ? (
+                                <>
+                                  <div className={styles['old-price']}>
+                                    {Number(product.price).toLocaleString('vi-VN')}₫
+                                  </div>
+                                  <div className={styles['new-price']}>
+                                    {Number(product.discount_price).toLocaleString('vi-VN')}₫
+                                  </div>
+                                </>
+                              ) : (
+                                <div className={styles['new-price']}>
+                                  {Number(product.price).toLocaleString('vi-VN')}₫
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </Link>
+                      </div>
+                    );
+                  })
                 ) : (
-                  <p className="text-center w-100 mt-5">Không có sản phẩm nào để hiển thị.</p>
+                  <div className={styles.emptyProductState}>
+                    <i className="fas fa-box-open"></i>
+                    <h5>Không tìm thấy sản phẩm nào</h5>
+                    <p>Hãy thử thay đổi từ khóa hoặc xóa bớt bộ lọc để tìm kiếm lại.</p>
+                    <button className={styles.applyPriceBtn} onClick={handleClearAllFilters}>
+                      Xóa bộ lọc tìm kiếm
+                    </button>
+                  </div>
                 )}
               </div>
             )}
           </div>
 
-          {/* Custom Smart Pagination */}
+          {/* Phân trang Smart Pagination với tính năng Nhảy Cóc Trang */}
           {totalPages > 1 && !loading && (
             <div className={styles['custom-pagination']}>
               <Link
@@ -415,18 +552,41 @@ const ProductList = () => {
                   else handlePageChange(currentPage - 1);
                 }}
               >
-                &lt;
+                <i className="fas fa-chevron-left"></i>
               </Link>
 
               {renderPagination().map((page, index) =>
                 page === '...' ? (
-                  <span
-                    key={`ellipsis-${index}`}
-                    className={styles['custom-pagination-button']}
-                    style={{ cursor: 'default', border: 'none' }}
-                  >
-                    ...
-                  </span>
+                  isJumping ? (
+                    <input
+                      key={`jump-input-${index}`}
+                      type="number"
+                      min="1"
+                      max={totalPages}
+                      className={styles.jumpInput}
+                      placeholder="Trang"
+                      value={jumpPageInput}
+                      onChange={(e) => setJumpPageInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleJumpPageSubmit();
+                        if (e.key === 'Escape') {
+                          setIsJumping(false);
+                          setJumpPageInput('');
+                        }
+                      }}
+                      onBlur={handleJumpPageSubmit}
+                      autoFocus
+                    />
+                  ) : (
+                    <span
+                      key={`ellipsis-${index}`}
+                      className={`${styles['custom-pagination-button']} ${styles.ellipsisButton}`}
+                      onClick={() => setIsJumping(true)}
+                      title="Click để nhập số trang nhảy cóc"
+                    >
+                      ...
+                    </span>
+                  )
                 ) : (
                   <Link
                     key={`page-${page}`}
@@ -451,7 +611,7 @@ const ProductList = () => {
                   else handlePageChange(currentPage + 1);
                 }}
               >
-                &gt;
+                <i className="fas fa-chevron-right"></i>
               </Link>
             </div>
           )}

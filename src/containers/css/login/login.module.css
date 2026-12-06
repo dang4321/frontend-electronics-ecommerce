@@ -6,12 +6,14 @@
   min-height: calc(100vh - 150px);
   padding: 20px;
   background-color: #f8f9fa;
+  transition: background-color 0.3s ease;
 }
 
 .leftSideImg {
   width: 100%;
   max-width: 450px;
   object-fit: contain;
+  transition: filter 0.3s ease, opacity 0.3s ease;
 }
 
 .rightSide {
@@ -23,10 +25,11 @@
   border-radius: 12px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
   border: 1px solid #eaeaea;
+  transition: all 0.3s ease;
 }
 
 .tabs {
-  margin-bottom: 20px; /* Chỉnh lại chút margin để nhường chỗ cho khối demo */
+  margin-bottom: 25px;
 }
 
 .tabs a {
@@ -36,7 +39,7 @@
   color: #a0a0a0;
   text-decoration: none;
   padding-bottom: 5px;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, border-color 0.3s ease;
 }
 
 .tabs .active {
@@ -48,31 +51,13 @@
   color: #333;
 }
 
-/* --- KHU VỰC THÔNG BÁO TÀI KHOẢN DEMO --- */
-.demoInfo {
-  background-color: #f0fdf4; /* Nền xanh nhạt nhẹ nhàng */
-  border: 1px dashed #4ade80; /* Viền đứt nét nổi bật */
-  color: #166534;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  text-align: center;
-  font-size: 14px;
-}
-
-.demoInfo strong {
-  color: #dc2626; /* Nhấn mạnh đỏ cho tên và mật khẩu */
-  font-size: 15px;
-  letter-spacing: 0.5px;
-}
-/* ---------------------------------------- */
-
 .formControl {
   background-color: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 12px 15px;
   font-size: 15px;
+  color: #1e293b;
   transition: all 0.3s ease;
 }
 
@@ -114,6 +99,7 @@
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
+  transition: color 0.3s ease;
 }
 
 .forgotPassword:hover {
@@ -127,14 +113,14 @@
 
 .socialButtons {
   display: flex;
-  flex-direction: column; /* Xếp Google và Facebook theo chiều dọc */
+  flex-direction: column;
   align-items: center;
-  gap: 12px; /* Khoảng cách giữa 2 nút */
+  gap: 12px;
   width: 100%;
 }
 
 .googleWrapper {
-  width: 100%; /* Giúp Javascript đo được chiều rộng thực tế */
+  width: 100%;
   display: flex;
   justify-content: center;
 }
@@ -142,7 +128,7 @@
 .socialBtnFb {
   border: 1px solid #e5e7eb;
   background-color: #f9fafb;
-  color: #9ca3af; /* Chữ xám mờ */
+  color: #9ca3af;
   font-weight: 500;
   height: 40px;
   padding: 0 20px;
@@ -151,18 +137,17 @@
   justify-content: center;
   gap: 8px;
   border-radius: 4px;
-  width: 100%; /* Trải dài bằng Google */
-  
-  /* Các thuộc tính làm mờ và khóa click */
+  width: 100%;
   opacity: 0.6;
   cursor: not-allowed;
-  pointer-events: none; /* Khóa tương tác chuột */
+  pointer-events: none;
+  transition: all 0.3s ease;
 }
 
 .socialBtnFb img {
   width: 20px;
   height: 20px;
-  filter: grayscale(100%); /* Biến logo FB thành trắng đen */
+  filter: grayscale(100%);
 }
 
 .wave img {
@@ -170,6 +155,7 @@
   height: 120px;
   object-fit: cover;
   display: block;
+  transition: filter 0.3s ease;
 }
 
 /* RESPONSIVE MOBILE */
@@ -189,4 +175,77 @@
   .wave img {
     height: 70px;
   }
+}
+
+/* ================= DARK MODE STYLES ================= */
+:global(body.dark-mode) .containerLogin {
+  background-color: #12181b;
+}
+
+:global(body.dark-mode) .leftSideImg {
+  filter: brightness(0.85);
+  opacity: 0.9;
+}
+
+:global(body.dark-mode) .rightSide {
+  background-color: #1c252a;
+  border-color: #28343b;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+:global(body.dark-mode) .tabs a {
+  color: #64748b;
+}
+
+:global(body.dark-mode) .tabs .active {
+  color: #36b5b5;
+  border-bottom-color: #36b5b5;
+}
+
+:global(body.dark-mode) .tabs a:hover {
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .formControl {
+  background-color: #243036;
+  border-color: #32434b;
+  color: #f1f5f9;
+}
+
+:global(body.dark-mode) .formControl::placeholder {
+  color: #64748b;
+}
+
+:global(body.dark-mode) .formControl:focus {
+  border-color: #36b5b5;
+  box-shadow: 0 0 0 2px rgba(54, 181, 181, 0.25);
+  background-color: #1c252a;
+}
+
+:global(body.dark-mode) .loginBtn {
+  background-color: #218282;
+  color: #ffffff;
+}
+
+:global(body.dark-mode) .loginBtn:hover:not(:disabled) {
+  background-color: #1a6b6b;
+}
+
+:global(body.dark-mode) .loginBtn:disabled {
+  background-color: #32434b;
+  color: #64748b;
+}
+
+:global(body.dark-mode) .forgotPassword {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .socialBtnFb {
+  background-color: #243036;
+  border-color: #32434b;
+  color: #64748b;
+}
+
+:global(body.dark-mode) .wave img {
+  filter: brightness(0.7) opacity(0.8);
 }
