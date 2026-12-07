@@ -1,5 +1,4 @@
-import React, { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { createContext, useState } from 'react';
 import CryptoJS from 'crypto-js';
 import { logout } from '../services/userService';
 
@@ -25,23 +24,24 @@ const ContextProvider = ({ children }) => {
     const newUser = { ...userData, auth: true };
     setUser(newUser);
     
-    // Mã hóa trước khi lưu
     const storage = remember ? localStorage : sessionStorage;
     const encryptedData = CryptoJS.AES.encrypt(JSON.stringify(newUser), SECRET_KEY).toString();
     storage.setItem('user', encryptedData);
   };
 
   const logoutContext = async () => {
+    // 1. Xóa bộ nhớ client trước để cập nhật UI ngay lập tức
     setUser({ username: '', auth: false });
     localStorage.removeItem('user');
     sessionStorage.removeItem('user');
     localStorage.removeItem('wishlist'); 
     localStorage.removeItem('readingList'); 
 
+    // 2. Gửi request dọn dẹp cookie trên server
     try {
       await logout();
     } catch (error) {
-      console.error('Error during logout:', error);
+      console.warn('Không thể hủy cookie trên server (token đã hết hạn hoặc lỗi mạng):', error);
     }
   };
 

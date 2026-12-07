@@ -4,7 +4,10 @@ import CryptoJS from 'crypto-js';
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 const SECRET_KEY = process.env.REACT_APP_STORAGE_SECRET; 
 
-// Hàm giải mã lấy token từ Storage
+// Tăng thời gian chờ mặc định lên 60 giây để xử lý Cold Start từ Render Free
+axios.defaults.timeout = 60000;
+
+// Giải mã lấy access token từ Local/Session Storage
 export const getAccessToken = () => {
     const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
     if (!userData) return null;
@@ -43,7 +46,7 @@ export const setupAxiosInterceptors = (navigate, logoutContext) => {
     if (isInterceptorSetup) return;
     isInterceptorSetup = true;
 
-    // REQUEST INTERCEPTOR: Tự động gắn Token vào tất cả API
+    // REQUEST INTERCEPTOR: Tự động gắn Token vào Header
     axios.interceptors.request.use(
         (config) => {
             const token = getAccessToken();
@@ -55,7 +58,7 @@ export const setupAxiosInterceptors = (navigate, logoutContext) => {
         (error) => Promise.reject(error)
     );
 
-    // RESPONSE INTERCEPTOR: Tự động làm mới token nếu bị lỗi 401
+    // RESPONSE INTERCEPTOR: Tự động refresh token khi gặp 401
     axios.interceptors.response.use(
         (response) => response,
         async (error) => {
@@ -105,14 +108,22 @@ export const setupAxiosInterceptors = (navigate, logoutContext) => {
                     return axios(originalRequest);
                 } catch (refreshError) {
                     processQueue(refreshError, null);
-                    if (logoutContextRef) logoutContextRef();
-                    else {
-                        localStorage.removeItem('user');
-                        sessionStorage.removeItem('user');
-                    }
+                    
+                    // CHỈ xóa session khi server trả 401 hoặc 403 (Token hết hạn/không hợp lệ)
+                    // Nếu lỗi timeout, network error, 502/504 -> Giữ nguyên session
+                    const status = refreshError.response?.status;
+                    if (status === 401 || status === 403) {
+                        if (logoutContextRef) logoutContextRef();
+                        else {
+                            localStorage.removeItem('user');
+                            sessionStorage.removeItem('user');
+                        }
 
-                    if (navigateRef) navigateRef('/login');
-                    else window.location.href = '/login';
+                        if (navigateRef) navigateRef('/login');
+                        else window.location.href = '/login';
+                    } else {
+                        console.warn('Lỗi kết nối hoặc Render đang khởi động lại (Cold Start). Giữ nguyên phiên đăng nhập.');
+                    }
 
                     return Promise.reject(refreshError);
                 } finally {
@@ -124,7 +135,7 @@ export const setupAxiosInterceptors = (navigate, logoutContext) => {
     );
 };
 
-// Kích hoạt Interceptor ngay lập tức khi file vừa được nạp vào dự án
+// Kích hoạt Interceptor ngay khi import file
 setupAxiosInterceptors();
 
 const login = async (username, password) => {

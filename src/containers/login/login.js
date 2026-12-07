@@ -16,6 +16,16 @@ const Login = () => {
 
   const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
+  // Tự động điền tài khoản Demo
+  const handleFillDemo = () => {
+    setStateInput((prev) => ({
+      ...prev,
+      user: 'demo',
+      pass: '1234567890',
+    }));
+    setErrorMessage('');
+  };
+
   const handleGoogleSignIn = useCallback(
     async (response) => {
       try {
@@ -32,14 +42,12 @@ const Login = () => {
 
         const googleResponse = await loginWithGoogle(googleId, email, fullname);
         if (googleResponse.data.errCode !== 0) {
-          // Đã ẩn lỗi chi tiết từ backend, thay bằng câu chung chung
           setErrorMessage('Đăng nhập Google không thành công. Vui lòng thử lại!');
           return;
         }
 
         const accessToken = googleResponse.data.accessToken;
 
-        // 1. Lưu TẠM token vào context để Axios Interceptor có chìa khóa gọi API account
         loginContext({ accessToken }, true);
 
         const userResponse = await account();
@@ -47,7 +55,6 @@ const Login = () => {
           throw new Error('Invalid account data');
         }
 
-        // 2. Lưu HOÀN CHỈNH thông tin vào Context (Giữ lại accessToken)
         const userData = {
           username: userResponse.data.data.user,
           fullname: userResponse.data.data.fullname,
@@ -68,32 +75,30 @@ const Login = () => {
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
 
-    if (window.google) {
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleSignIn,
-      });
-      renderGoogleButton();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.onload = () => {
+    const initGoogleSdk = () => {
+      if (window.google?.accounts?.id) {
         window.google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
           callback: handleGoogleSignIn,
         });
         renderGoogleButton();
-      };
+      }
+    };
+
+    if (window.google) {
+      initGoogleSdk();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.onload = initGoogleSdk;
       document.body.appendChild(script);
     }
-  }, [handleGoogleSignIn, GOOGLE_CLIENT_ID]);
+  }, [GOOGLE_CLIENT_ID, handleGoogleSignIn]);
 
-  // Hàm render giao diện nút Google
   const renderGoogleButton = () => {
     const buttonDiv = document.getElementById('googleSignInButton');
     if (buttonDiv) {
-      // Đo chiều rộng của thẻ cha chứa form để làm cho nút Google khít 100%
       const containerWidth = buttonDiv.parentElement.clientWidth || 360; 
       
       window.google.accounts.id.renderButton(buttonDiv, {
@@ -101,7 +106,7 @@ const Login = () => {
         size: 'large',
         shape: 'rectangular',
         text: 'signin_with',
-        width: containerWidth // Truyền biến chiều rộng vừa đo được vào
+        width: containerWidth
       });
     }
   };
@@ -112,7 +117,6 @@ const Login = () => {
     try {
       const items = await login(stateInput.user, stateInput.pass);
       
-      // Kiểm tra token trả về từ backend
       if (!items.data || !items.data.accessToken) {
         setErrorMessage('Tài khoản, mật khẩu không chính xác hoặc đăng nhập không thành công!');
         return;
@@ -120,16 +124,13 @@ const Login = () => {
 
       const accessToken = items.data.accessToken;
 
-      // 1. Lưu TẠM token vào context để Axios Interceptor tự động gắn vào Header khi gọi API account
       loginContext({ accessToken }, stateInput.remember);
 
-      // Bây giờ gọi API account thì chắc chắn thành công
       const userResponse = await account();
       if (!userResponse.data || userResponse.data.errCode !== 0) {
          throw new Error('Invalid account data');
       }
 
-      // 2. Lưu HOÀN CHỈNH thông tin
       const userData = {
          username: userResponse.data.data.user,
          fullname: userResponse.data.data.fullname,
@@ -141,7 +142,6 @@ const Login = () => {
       navigate('/');
     } catch (err) {
       console.error('Login error:', err);
-      // Đã ẩn hoàn toàn lỗi từ backend. Dù sai mật khẩu hay lỗi server thì chỉ hiện 1 câu chung chung:
       setErrorMessage('Tài khoản, mật khẩu không chính xác hoặc đăng nhập không thành công!');
     }
   };
@@ -161,12 +161,29 @@ const Login = () => {
                 <Link className={location.pathname === '/register' ? styles.active : ''} to="/register">ĐĂNG KÝ</Link>
               </div>
 
+              {/* KHUNG HIỂN THỊ THÔNG TIN TÀI KHOẢN DEMO BỔ SUNG */}
+              <div className={styles.demoBanner}>
+                <div className={styles.demoTitle}>📌 Tài khoản trải nghiệm Demo</div>
+                <div className={styles.demoDetails}>
+                  <span>Tài khoản: <strong>demo</strong></span>
+                  <span>Mật khẩu: <strong>1234567890</strong></span>
+                </div>
+                <button 
+                  type="button" 
+                  className={styles.autoFillBtn} 
+                  onClick={handleFillDemo}
+                >
+                  Nhập nhanh tài khoản Demo
+                </button>
+              </div>
+
               <form onSubmit={handleLogin}>
                 <div className="mb-3">
                   <input
                     type="text"
                     className={`form-control ${styles.formControl}`}
-                    placeholder="Tên đăng nhập"
+                    placeholder="Tên đăng nhập (VD: demo)"
+                    value={stateInput.user}
                     required
                     onChange={(e) => setStateInput({ ...stateInput, user: e.target.value })}
                   />
@@ -175,7 +192,8 @@ const Login = () => {
                   <input
                     type="password"
                     className={`form-control ${styles.formControl}`}
-                    placeholder="Mật khẩu"
+                    placeholder="Mật khẩu (VD: 1234567890)"
+                    value={stateInput.pass}
                     required
                     onChange={(e) => setStateInput({ ...stateInput, pass: e.target.value })}
                   />
@@ -187,6 +205,7 @@ const Login = () => {
                       className="form-check-input"
                       type="checkbox"
                       id="rememberMe"
+                      checked={stateInput.remember}
                       onChange={(e) => setStateInput({ ...stateInput, remember: e.target.checked })}
                     />
                     <label className="form-check-label" htmlFor="rememberMe" style={{fontSize: '14px'}}>Ghi nhớ</label>
@@ -201,10 +220,8 @@ const Login = () => {
                 <p className="text-center text-muted mb-3" style={{fontSize: '14px'}}>Hoặc đăng nhập bằng</p>
                 
                 <div className={styles.socialButtons}>
-                  {/* Google chuyển lên trên */}
                   <div id="googleSignInButton" className={styles.googleWrapper}></div>
 
-                  {/* Facebook đẩy xuống dưới và chặn click */}
                   <button type="button" className={styles.socialBtnFb} disabled>
                     <img src={facebookIcon} alt="Facebook" /> Đăng nhập bằng Facebook
                   </button>

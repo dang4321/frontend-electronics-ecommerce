@@ -15,7 +15,7 @@ const AppContent = () => {
   const { logoutContext } = useContext(Context);
 
   useEffect(() => {
-    // Kích hoạt/Cập nhật navigate và logoutContext cho Axios Interceptor
+    // Truyền navigate và logoutContext vào Axios Interceptor khi App mounted
     setupAxiosInterceptors(navigate, logoutContext);
   }, [navigate, logoutContext]);
 
@@ -34,7 +34,6 @@ const AppContent = () => {
         <Footer />
       </div>
 
-      {/* Hiển thị Popup Cookie ở cấp toàn trang */}
       <CookieBanner />
     </div>
   );
@@ -43,7 +42,6 @@ const AppContent = () => {
 function App() {
   return (
     <ContextProvider>
-      {/* Bọc toàn bộ ứng dụng trong ThemeProvider */}
       <ThemeProvider>
         <AppContent />
       </ThemeProvider>

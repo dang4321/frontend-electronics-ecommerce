@@ -29,7 +29,7 @@
 }
 
 .tabs {
-  margin-bottom: 25px;
+  margin-bottom: 20px;
 }
 
 .tabs a {
@@ -49,6 +49,52 @@
 
 .tabs a:hover {
   color: #333;
+}
+
+/* --- KHUNG THÔNG TIN TÀI KHOẢN DEMO --- */
+.demoBanner {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+}
+
+.demoTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e40af;
+  margin-bottom: 6px;
+}
+
+.demoDetails {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #1e3a8a;
+  margin-bottom: 10px;
+}
+
+.autoFillBtn {
+  width: 100%;
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.autoFillBtn:hover {
+  background-color: #1d4ed8;
+}
+
+.autoFillBtn:active {
+  transform: scale(0.98);
 }
 
 .formControl {
@@ -172,6 +218,10 @@
     max-width: 100%;
     box-shadow: 0 2px 15px rgba(0,0,0,0.05);
   }
+  .demoDetails {
+    flex-direction: column;
+    gap: 4px;
+  }
   .wave img {
     height: 70px;
   }
@@ -204,6 +254,27 @@
 
 :global(body.dark-mode) .tabs a:hover {
   color: #f1f5f9;
+}
+
+:global(body.dark-mode) .demoBanner {
+  background-color: #142926;
+  border-color: #218282;
+}
+
+:global(body.dark-mode) .demoTitle {
+  color: #36b5b5;
+}
+
+:global(body.dark-mode) .demoDetails {
+  color: #e2e8f0;
+}
+
+:global(body.dark-mode) .autoFillBtn {
+  background-color: #218282;
+}
+
+:global(body.dark-mode) .autoFillBtn:hover {
+  background-color: #1a6b6b;
 }
 
 :global(body.dark-mode) .formControl {
